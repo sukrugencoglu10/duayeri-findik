@@ -2192,6 +2192,7 @@ h4 {
   }
 
   .hero-section {
+    background-image: linear-gradient(180deg, rgba(26, 19, 14, 0.68) 0%, rgba(34, 24, 17, 0.72) 100%), url('../image/hero-bg-mobile.webp');
     padding: 1.15rem 0 5.75rem;
     min-height: auto;
     align-items: flex-start;
