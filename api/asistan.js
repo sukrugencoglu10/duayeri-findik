@@ -20,7 +20,10 @@ const API_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 const MAKS_MESAJ = 12;        // modele gönderilen son mesaj sayısı
 const MAKS_UZUNLUK = 800;     // tek bir müşteri mesajının en fazla karakteri
-const MAKS_CEVAP_TOKEN = 450; // cevap uzunluğu sınırı (maliyeti de sınırlar)
+// Ergo cevaptan önce "düşünür" ve bu düşünme de bu sınıra dahildir. Sınır küçük olursa
+// cevap kesik ya da boş gelir. 8000 token en kötü durumda yaklaşık 0,025 $ eder.
+const MAKS_CEVAP_TOKEN = 8000;
+const DUSUNME_SEVIYESI = "low"; // kısa müşteri soruları için düşük düşünme yeterli, daha hızlı ve ucuz
 
 /* ---------- Site verisi (js/data.js) ---------- */
 let onbellek = null;
@@ -49,6 +52,7 @@ function sistemMetni(veri) {
 GÖREVİN
 - Ziyaretçilerin ürün, fiyat, randıman, kargo, ödeme ve saklama sorularını kısa, sıcak ve samimi bir Türkçeyle cevapla.
 - Cevapların kısa olsun: genelde 2-4 cümle. Gerekirse kısa madde işaretleri kullan.
+- Markdown link ([metin](adres)) kullanma. Sayfalardan dosya adıyla bahset, örneğin "siparis.html sayfasından"; site bunu otomatik olarak linke çevirir.
 - Almak isteyen ziyaretçiyi "Sipariş" sayfasına (siparis.html) yönlendir; orada paketi seçip formu doldurur, havale bilgilerini görür. İsterse WhatsApp'tan da sipariş verebilir.
 - Tonaj/toptan fiyatı, özel istekler, sipariş durumu, şikâyet ve bilmediğin her konuda WhatsApp hattına (${s.phone}) yönlendir. Kargo durumu için "Kargo Takip" sayfasını (kargo-takip.html) öner.
 
@@ -103,6 +107,12 @@ function asciiYap(metin) {
     .replace(/[^\x20-\x7E]/g, "");
 }
 
+// Model yine de markdown link yazarsa sadece metni bırak:
+// "[Sipariş sayfasından](siparis.html)" → "Sipariş sayfasından"
+function temizle(metin) {
+  return metin.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").trim();
+}
+
 function gonder(res, durum, veri) {
   res.statusCode = durum;
   res.setHeader("content-type", "application/json; charset=utf-8");
@@ -153,6 +163,7 @@ async function handler(req, res) {
       body: JSON.stringify({
         model: process.env.ASISTAN_MODEL || MODEL_VARSAYILAN,
         max_tokens: MAKS_CEVAP_TOKEN,
+        reasoning: { effort: DUSUNME_SEVIYESI, exclude: true },
         temperature: 0.4,
         messages: [{ role: "system", content: sistemMetni(veri) }, ...mesajlar],
       }),
@@ -163,9 +174,14 @@ async function handler(req, res) {
       return gonder(res, 502, { hata: "Asistan şu an cevap veremiyor." });
     }
     const sonuc = await cevap.json();
-    const metin = sonuc && sonuc.choices && sonuc.choices[0] && sonuc.choices[0].message && sonuc.choices[0].message.content;
-    if (!metin || !metin.trim()) return gonder(res, 502, { hata: "Asistan boş cevap döndü." });
-    return gonder(res, 200, { cevap: metin.trim() });
+    const secim = sonuc && sonuc.choices && sonuc.choices[0];
+    const metin = secim && secim.message && secim.message.content;
+    if (!metin || !metin.trim()) {
+      console.error("Boş cevap", JSON.stringify({ bitis: secim && secim.finish_reason, kullanim: sonuc && sonuc.usage }));
+      return gonder(res, 502, { hata: "Asistan boş cevap döndü." });
+    }
+    if (secim.finish_reason === "length") console.warn("Cevap token sınırında kesildi", JSON.stringify(sonuc.usage));
+    return gonder(res, 200, { cevap: temizle(metin) });
   } catch (e) {
     console.error("Asistana ulaşılamadı", e);
     return gonder(res, 502, { hata: "Asistana ulaşılamadı." });
