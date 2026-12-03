@@ -7,6 +7,7 @@
   <title>İletişim & Ordu Fatsa Duayeri Köyü Harita / Yol Tarifi | Duayeri Fındık</title>
   <meta name="description"
     content="Ordu Fatsa Duayeri Köyü fındık bahçemiz ve satış noktamızın harita konumu, yol tarifi, telefon ve WhatsApp iletişim bilgileri.">
+  <link rel="canonical" href="https://duayerifindik.com/iletisim.html">
   <meta name="geo.region" content="TR-52">
   <meta name="geo.placename" content="Duayeri Köyü, Fatsa, Ordu, Türkiye">
   <meta name="geo.position" content="40.9850;37.4850">
@@ -14,11 +15,11 @@
   <link rel="icon" type="image/x-icon" href="image/favicom/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/asistan.css">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="css/style.min.css">
+  <link rel="preload" as="style" href="css/asistan.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="css/asistan.min.css"></noscript>
 </head>
 
 <body>
@@ -27,7 +28,7 @@
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="index.html" class="brand-logo">
-        <img src="image/logo.png.png" alt="Duayeri Fındık Logo">
+        <img src="image/logo.webp" alt="Duayeri Fındık Logo" fetchpriority="high" width="84" height="84" decoding="async">
         <div>
           Duayeri Fındık
           <span class="brand-sub">Ordu • Fatsa • Duayeri Köyü</span>
@@ -85,7 +86,7 @@
           <!-- 🧭 Haritanın Altında Yol Tarifi Butonu -->
           <div style="display:flex; flex-direction:column; gap:0.75rem;">
             <a href="https://www.google.com/maps/dir/?api=1&destination=Duayeri,Fatsa,Ordu" target="_blank"
-              rel="noopener" class="btn btn-primary" style="width:100%; font-size:1.05rem;">
+              rel="noopener noreferrer" class="btn btn-primary" style="width:100%; font-size:1.05rem;">
               Yol Tarifi
             </a>
 
@@ -111,7 +112,7 @@
             <div class="contact-minimal-row">
               <span class="contact-minimal-label">WhatsApp</span>
               <span class="contact-minimal-val">
-                <a href="https://wa.me/905320005252" target="_blank" rel="noopener"
+                <a href="https://wa.me/905320005252" target="_blank" rel="noopener noreferrer"
                   class="js-whatsapp-cta js-site-phone" data-wa-loc="contact_page_table">0 532 000 52 52</a>
               </span>
             </div>
@@ -133,7 +134,7 @@
             <div class="contact-minimal-row">
               <span class="contact-minimal-label">Instagram</span>
               <span class="contact-minimal-val">
-                <a href="https://instagram.com/duayerifindik" target="_blank" rel="noopener">@duayerifindik</a>
+                <a href="https://instagram.com/duayerifindik" target="_blank" rel="noopener noreferrer">@duayerifindik</a>
               </span>
             </div>
 
@@ -154,7 +155,7 @@
       <div class="footer-grid">
         <div class="footer-col" style="display:flex; align-items:center; justify-content:center;">
           <a href="index.html" class="footer-logo-seal" aria-label="Duayeri Fındık - Üreticiden Tüketiciye">
-            <img src="image/logo.png.png" alt="Duayeri Fındık">
+            <img src="image/logo.webp" alt="Duayeri Fındık" loading="lazy" width="120" height="120" decoding="async">
             <svg viewBox="0 0 200 200" aria-hidden="true">
               <defs>
                 <!-- Üst yay: DUAYERİ FINDIK -->
@@ -174,7 +175,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Paketlerimiz</h4>
+          <h2>Paketlerimiz</h2>
           <ul>
             <li><a href="siparis.html?paket=paket-5kg">🌰 5 KG Kabuklu Fındık</a></li>
             <li><a href="siparis.html?paket=paket-10kg">🌰 10 KG Kabuklu Fındık</a></li>
@@ -184,7 +185,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Kurumsal & Bilgi</h4>
+          <h2>Kurumsal & Bilgi</h2>
           <ul>
             <li><a href="hakkimizda.html">Fındık Serüvenimiz</a></li>
             <li><a href="kargo-takip.html">Kargo Takip (Yurtiçi/Aras/MNG)</a></li>
@@ -194,10 +195,10 @@
         </div>
 
         <div class="footer-col">
-          <h4>Doğrudan Üretici Hattı</h4>
+          <h2>Doğrudan Üretici Hattı</h2>
           <ul>
             <li>📞 <a href="tel:+905320005252" class="js-site-phone">+90 532 000 52 52</a></li>
-            <li>💬 <a href="https://wa.me/905320005252" target="_blank" rel="noopener" class="js-whatsapp-link"
+            <li>💬 <a href="https://wa.me/905320005252" target="_blank" rel="noopener noreferrer" class="js-whatsapp-link"
                 data-track-whatsapp="footer_whatsapp">WhatsApp Sipariş Hattı</a></li>
             <li>✉️ <a href="mailto:siparis@duayerifindik.com" class="js-site-email">siparis@duayerifindik.com</a></li>
             <li>🧭 <a href="iletisim.html#harita-bolumu" style="color:#FFD97D; font-weight:600;">Duayeri Köyü Yol Tarifi
@@ -212,7 +213,7 @@
     </div>
   </footer>
 
-  <a href="https://wa.me/905320005252" target="_blank" rel="noopener" class="floating-whatsapp js-whatsapp-link"
+  <a href="https://wa.me/905320005252" target="_blank" rel="noopener noreferrer" class="floating-whatsapp js-whatsapp-link"
     data-track-whatsapp="floating_iletisim" aria-label="WhatsApp ile Hemen İletişime Geçin">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true">
       <path fill="#FFFFFF"
@@ -220,10 +221,10 @@
     </svg>
   </a>
 
-  <script src="js/data.js"></script>
-  <script src="js/tracking.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/asistan.js" defer></script>
+  <script src="js/data.min.js" defer></script>
+  <script src="js/tracking.min.js" defer></script>
+  <script src="js/main.min.js" defer></script>
+  <script src="js/asistan.min.js" defer></script>
 </body>
 
 </html>

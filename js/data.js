@@ -22,7 +22,7 @@ const DEFAULT_SITE_DATA = {
     ibanHolder: "Duayeri Fındık Üretici Ailesi",
     ibanNumber: "TR00 0001 0000 0000 0000 0052 52",
     freeShippingNote: "Yurtiçi Kargo, Aras Kargo ve MNG Kargo ile Türkiye geneli indirimli/anlaşmalı gönderim.",
-    adventureBgImage: "görsel/hazelnut.jpeg",
+    adventureBgImage: "görsel/hazelnut.webp",
     heroTitle: "Duayeri Köyü'nden Sofranıza Doğal Kabuklu Fındık",
     heroSubtitle: "Aracı yok, tüccar komisyonu yok! Kendi bahçemizden özenle topladığımız doğal, güneşte kurutulmuş taze mahsul fındığımızı doğrudan kapınıza gönderiyoruz.",
     // Reklam & Analitik ID'leri (Admin panelinden güncellenebilir)
@@ -45,7 +45,7 @@ const DEFAULT_SITE_DATA = {
       price: 850,
       priceText: "₺850",
       unitText: "5 KG Özel Bez/File Çuval",
-      image: "image/ürün_foto/indir (28).jpeg",
+      image: "image/ürün_foto/indir (28).webp",
       description: "Ev tüketimi için ideal, özenle seçilmiş iri taneli doğal Fatsa kabuklu fındığı.",
       // 🏷️ Admin Panelinden Kontrol Edilen Paket Künye Bilgileri
       randiman: "%53+ Yüksek Randıman",
@@ -65,7 +65,7 @@ const DEFAULT_SITE_DATA = {
       price: 1650,
       priceText: "₺1.650",
       unitText: "10 KG Dayanıklı Jüt/File Çuval",
-      image: "image/ürün_foto/indir (27).jpeg",
+      image: "image/ürün_foto/indir (27).webp",
       description: "Aile boyu avantajlı paket. Güneşte doğal harman kurutması, çifte kavrulmaya ve kırıma uygun.",
       randiman: "%53 - %54 Yüksek Randıman",
       harvestYear: "2026 Yeni Mahsul",
@@ -84,7 +84,7 @@ const DEFAULT_SITE_DATA = {
       price: 3200,
       priceText: "₺3.200",
       unitText: "20 KG Özel Üretici Çuvalı (KG: ₺160)",
-      image: "image/hero-bg.jpg.jpeg",
+      image: "image/hero-bg.webp",
       description: "Kışlık stok yapmak isteyen aileler ve butik işletmeler için üretici fiyatıyla 20 KG ve üzeri paket.",
       randiman: "%54+ Seçme Randıman",
       harvestYear: "2026 Yeni Mahsul",
@@ -103,7 +103,7 @@ const DEFAULT_SITE_DATA = {
       price: 0,
       priceText: "Teklif Alın",
       unitText: "50 KG'lık Jüt Çuvallarda Tonajlı Sevkiyat",
-      image: "image/ürün_foto/indir (27).jpeg",
+      image: "image/ürün_foto/indir (27).webp",
       description: "Kuruyemişçiler, pastaneler, kırım fabrikaları ve toptancılar için doğrudan Duayeri Köyü üreticisinden tonajlı fındık.",
       randiman: "%52 - %55 Ekspertiz Garantili",
       harvestYear: "2026 Yeni Mahsul",
@@ -122,7 +122,7 @@ const DEFAULT_SITE_DATA = {
       category: "Bahçe",
       title: "Duayeri Köyü Fındık Bahçemiz",
       description: "Ordu Fatsa Duayeri Köyü'ndeki asırlık fındık ocaklarımızda hiçbir kimyasal kalıntı olmadan doğal üretim.",
-      url: "image/ürün_foto/Fındık.jpeg"
+      url: "image/ürün_foto/Fındık.webp"
     },
     {
       id: "gal-2",
@@ -130,7 +130,7 @@ const DEFAULT_SITE_DATA = {
       category: "Hasat & Harman",
       title: "Geleneksel Harman ve Güneşte Kurutma",
       description: "Dalından özenle toplanan fındıklarımız patoz sonrası Karadeniz güneşinde ideal nem oranına kadar kurutulur.",
-      url: "image/ürün_foto/indir (27).jpeg"
+      url: "image/ürün_foto/indir (27).webp"
     },
     {
       id: "gal-3",
@@ -138,7 +138,7 @@ const DEFAULT_SITE_DATA = {
       category: "Paketleme",
       title: "Sipariş Günü Taze Paketleme",
       description: "Çürük ve boş tanelerden el emeğiyle ayıklanan yüksek randımanlı fındıklarımız çuvallanarak kargoya hazırlanır.",
-      url: "image/ürün_foto/indir (28).jpeg"
+      url: "image/ürün_foto/indir (28).webp"
     },
     {
       id: "gal-4",
@@ -147,7 +147,7 @@ const DEFAULT_SITE_DATA = {
       title: "Duayeri Köyü Hasat & Fındık Serüvenimiz (Video)",
       description: "Bahçeden sofranıza uzanan doğal fındık yolculuğumuzu izleyin.",
       url: "https://www.youtube.com/embed/dQw4w9WgXcQ",
-      thumbnail: "image/hero-bg.jpg.jpeg"
+      thumbnail: "image/hero-bg.webp"
     }
   ],
 
@@ -206,10 +206,29 @@ const SiteData = {
       if (mergedSettings.address && mergedSettings.address.includes("Küme Evleri")) {
         mergedSettings.address = DEFAULT_SITE_DATA.settings.address;
       }
+      const toWebp = p =>
+        typeof p === "string"
+          ? p
+              .replace(/image\/hero-bg\.jpg\.jpeg/g, "image/hero-bg.webp")
+              .replace(/image\/logo\.png\.png/g, "image/logo.webp")
+              .replace(/\.(jpeg|jpg)$/i, ".webp")
+          : p;
+      if (mergedSettings.adventureBgImage) {
+        mergedSettings.adventureBgImage = toWebp(mergedSettings.adventureBgImage);
+      }
+      const products = (Array.isArray(parsed.products) && parsed.products.length ? parsed.products : DEFAULT_SITE_DATA.products).map(p => ({
+        ...p,
+        image: toWebp(p.image)
+      }));
+      const gallery = (Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : DEFAULT_SITE_DATA.gallery).map(g => ({
+        ...g,
+        url: g.type === "image" ? toWebp(g.url) : g.url,
+        thumbnail: g.thumbnail ? toWebp(g.thumbnail) : g.thumbnail
+      }));
       return {
         settings: mergedSettings,
-        products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : DEFAULT_SITE_DATA.products,
-        gallery: Array.isArray(parsed.gallery) && parsed.gallery.length ? parsed.gallery : DEFAULT_SITE_DATA.gallery,
+        products,
+        gallery,
         orders: Array.isArray(parsed.orders) ? parsed.orders : DEFAULT_SITE_DATA.orders
       };
     } catch (e) {

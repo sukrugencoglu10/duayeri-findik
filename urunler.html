@@ -7,17 +7,18 @@
   <title>Ürünlerimiz & Fındık Paket Fiyatları | Duayeri Fındık (Ordu Fatsa)</title>
   <meta name="description"
     content="Ordu Fatsa Duayeri Köyü 5 KG, 10 KG, 20+ KG kabuklu fındık paketleri ve toptan tonajlı fındık fiyatları. %53+ yüksek randıman, 2026 yeni mahsul ve taze çuvallama.">
+  <link rel="canonical" href="https://duayerifindik.com/urunler.html">
   <meta name="geo.region" content="TR-52">
   <meta name="geo.placename" content="Duayeri Köyü, Fatsa, Ordu, Türkiye">
   <meta name="geo.position" content="40.9850;37.4850">
   <link rel="icon" type="image/x-icon" href="image/favicom/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/asistan.css">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="css/style.min.css">
+  <link rel="preload" as="style" href="css/asistan.min.css" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="css/asistan.min.css"></noscript>
 </head>
 
 <body>
@@ -26,7 +27,7 @@
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="index.html" class="brand-logo">
-        <img src="image/logo.png.png" alt="Duayeri Fındık Logo">
+        <img src="image/logo.webp" alt="Duayeri Fındık Logo" fetchpriority="high" width="84" height="84" decoding="async">
         <div>
           Duayeri Fındık
           <span class="brand-sub">Ordu • Fatsa • Duayeri Köyü</span>
@@ -76,7 +77,7 @@
       <!-- Besin Değerleri & Saklama Koşulları -->
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:2rem; margin-top:4rem;">
         <div class="form-card">
-          <h3 style="margin-bottom:1rem;">🌰 Ordu Fatsa Fındığı Besin Değerleri (100g İç)</h3>
+          <h2 style="margin-bottom:1rem; font-size:1.25rem;">🌰 Ordu Fatsa Fındığı Besin Değerleri (100g İç)</h2>
           <ul style="display:flex; flex-direction:column; gap:0.6rem; font-size:0.92rem;">
             <li
               style="display:flex; justify-content:space-between; border-bottom:1px solid var(--border-color); padding-bottom:0.4rem;">
@@ -100,7 +101,7 @@
         </div>
 
         <div class="form-card">
-          <h3 style="margin-bottom:1rem;">📦 Kabuklu Fındık Saklama Koşulları</h3>
+          <h2 style="margin-bottom:1rem; font-size:1.25rem;">📦 Kabuklu Fındık Saklama Koşulları</h2>
           <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:0.85rem;">
             Duayeri Köyü'nde güneşte doğal harman kurutmasıyla ideal nem oranına (%5-6) düşürülen kabuklu
             fındıklarımızı:
@@ -187,7 +188,7 @@
       <div class="footer-grid">
         <div class="footer-col" style="display:flex; align-items:center; justify-content:center;">
           <a href="index.html" class="footer-logo-seal" aria-label="Duayeri Fındık - Üreticiden Tüketiciye">
-            <img src="image/logo.png.png" alt="Duayeri Fındık">
+            <img src="image/logo.webp" alt="Duayeri Fındık" loading="lazy" width="120" height="120" decoding="async">
             <svg viewBox="0 0 200 200" aria-hidden="true">
               <defs>
                 <!-- Üst yay: DUAYERİ FINDIK -->
@@ -207,7 +208,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Paketlerimiz</h4>
+          <h2>Paketlerimiz</h2>
           <ul>
             <li><a href="siparis.html?paket=paket-5kg">🌰 5 KG Kabuklu Fındık</a></li>
             <li><a href="siparis.html?paket=paket-10kg">🌰 10 KG Kabuklu Fındık</a></li>
@@ -217,7 +218,7 @@
         </div>
 
         <div class="footer-col">
-          <h4>Kurumsal & Bilgi</h4>
+          <h2>Kurumsal & Bilgi</h2>
           <ul>
             <li><a href="hakkimizda.html">Fındık Serüvenimiz</a></li>
             <li><a href="kargo-takip.html">Kargo Takip (Yurtiçi/Aras/MNG)</a></li>
@@ -227,10 +228,10 @@
         </div>
 
         <div class="footer-col">
-          <h4>Doğrudan Üretici Hattı</h4>
+          <h2>Doğrudan Üretici Hattı</h2>
           <ul>
             <li>📞 <a href="tel:+905320005252" class="js-site-phone">+90 532 000 52 52</a></li>
-            <li>💬 <a href="https://wa.me/905320005252" target="_blank" rel="noopener" class="js-whatsapp-link"
+            <li>💬 <a href="https://wa.me/905320005252" target="_blank" rel="noopener noreferrer" class="js-whatsapp-link"
                 data-track-whatsapp="footer_whatsapp">WhatsApp Sipariş Hattı</a></li>
             <li>✉️ <a href="mailto:siparis@duayerifindik.com" class="js-site-email">siparis@duayerifindik.com</a></li>
             <li>🧭 <a href="iletisim.html#harita-bolumu" style="color:#FFD97D; font-weight:600;">Duayeri Köyü Yol Tarifi
@@ -245,7 +246,7 @@
     </div>
   </footer>
 
-  <a href="https://wa.me/905320005252" target="_blank" rel="noopener" class="floating-whatsapp js-whatsapp-link"
+  <a href="https://wa.me/905320005252" target="_blank" rel="noopener noreferrer" class="floating-whatsapp js-whatsapp-link"
     data-track-whatsapp="floating_urunler" aria-label="WhatsApp ile Hemen İletişime Geçin">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" aria-hidden="true">
       <path fill="#FFFFFF"
@@ -253,10 +254,10 @@
     </svg>
   </a>
 
-  <script src="js/data.js"></script>
-  <script src="js/tracking.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/asistan.js" defer></script>
+  <script src="js/data.min.js" defer></script>
+  <script src="js/tracking.min.js" defer></script>
+  <script src="js/main.min.js" defer></script>
+  <script src="js/asistan.min.js" defer></script>
 </body>
 
 </html>

@@ -168,7 +168,7 @@ const DuayeriApp = {
       seal.className = "footer-logo-seal brand-seal-mobile";
       seal.setAttribute("aria-hidden", "true");
       seal.innerHTML = `
-        <img src="image/logo.png.png" alt="">
+        <img src="image/logo.webp" alt="" width="84" height="84" decoding="async">
         <svg viewBox="0 0 200 200" aria-hidden="true">
           <defs>
             <path id="headerSealTopArc" d="M 25,100 A 75,75 0 1,1 175,100" />
@@ -245,7 +245,7 @@ const DuayeriApp = {
             <span>Kargo & İletişim</span>
           </button>
 
-          <div class="mb-combo-popover" id="mbComboPopover" aria-hidden="true">
+          <div class="mb-combo-popover" id="mbComboPopover" aria-hidden="true" inert>
             <a href="kargo-takip.html" class="mb-combo-link ${isCargo ? "active" : ""}">
               <span class="mb-combo-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -303,6 +303,8 @@ const DuayeriApp = {
           e.stopPropagation();
           const isOpen = comboPopover.classList.toggle("open");
           comboTrigger.setAttribute("aria-expanded", String(isOpen));
+          comboPopover.setAttribute("aria-hidden", String(!isOpen));
+          comboPopover.inert = !isOpen;
           liftWhatsapp(isOpen);
         });
 
@@ -310,6 +312,8 @@ const DuayeriApp = {
           if (!comboPopover.contains(e.target) && e.target !== comboTrigger) {
             comboPopover.classList.remove("open");
             comboTrigger.setAttribute("aria-expanded", "false");
+            comboPopover.setAttribute("aria-hidden", "true");
+            comboPopover.inert = true;
             liftWhatsapp(false);
           }
         });
@@ -394,7 +398,7 @@ const DuayeriApp = {
             <div class="product-img-box">
               <span class="product-badge">${product.badge || product.weightLabel}</span>
               <span class="product-randiman-badge">⚖️ ${product.randiman}</span>
-              <img src="${product.image}" alt="${product.name} - ${product.originLocation}" loading="lazy">
+              <img src="${product.image}" alt="${product.name} - ${product.originLocation}" width="560" height="560" loading="lazy" decoding="async">
             </div>
 
             <h3 class="product-title">${product.name}</h3>
@@ -449,8 +453,12 @@ const DuayeriApp = {
 
     tabs.forEach(btn => {
       btn.addEventListener("click", () => {
-        tabs.forEach(t => t.classList.remove("active"));
+        tabs.forEach(t => {
+          t.classList.remove("active");
+          t.setAttribute("aria-selected", "false");
+        });
         btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
         const filterVal = btn.getAttribute("data-filter") || "all";
         this.renderProductsGrid(filterVal);
 
@@ -471,14 +479,14 @@ const DuayeriApp = {
       .map(item => {
         if (item.type === "video") {
           const isLocalVideo = /\.(mp4|webm|ogg)$/i.test(item.url || "");
-          const thumbImg = item.thumbnail || "image/hero-bg.jpg.jpeg";
+          const thumbImg = item.thumbnail || "image/hero-bg.webp";
           return `
           <div class="media-card">
             ${
               isLocalVideo
                 ? `<video src="${item.url}" poster="${thumbImg}" controls preload="metadata" style="width:100%; height:240px; object-fit:cover; background:#000;"></video>`
-                : `<a href="${item.url.replace('/embed/', '/watch?v=')}" target="_blank" rel="noopener" style="position:relative; display:block; height:240px; overflow:hidden; background:#111;">
-                    <img src="${thumbImg}" alt="${item.title}" style="width:100%; height:100%; object-fit:cover; opacity:0.82;">
+                : `<a href="${item.url.replace('/embed/', '/watch?v=')}" target="_blank" rel="noopener noreferrer" style="position:relative; display:block; height:240px; overflow:hidden; background:#111;">
+                    <img src="${thumbImg}" alt="${item.title}" width="736" height="640" loading="lazy" decoding="async" style="width:100%; height:100%; object-fit:cover; opacity:0.82;">
                     <span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
                       <span style="width:60px; height:60px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.4rem; box-shadow:0 8px 24px rgba(0,0,0,0.4);">▶</span>
                     </span>
@@ -486,7 +494,7 @@ const DuayeriApp = {
             }
             <div class="media-card-body">
               <span>🎥 ${item.category}</span>
-              <h4>${item.title}</h4>
+              <h3>${item.title}</h3>
               <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.35rem;">${item.description || ""}</p>
             </div>
           </div>
@@ -494,10 +502,10 @@ const DuayeriApp = {
         }
         return `
         <div class="media-card">
-          <img src="${item.url}" alt="${item.title} - Ordu Fatsa Duayeri Köyü" loading="lazy">
+          <img src="${item.url}" alt="${item.title} - Ordu Fatsa Duayeri Köyü" width="560" height="560" loading="lazy" decoding="async">
           <div class="media-card-body">
             <span>📸 ${item.category}</span>
-            <h4>${item.title}</h4>
+            <h3>${item.title}</h3>
             <p style="font-size:0.86rem; color:var(--text-muted); margin-top:0.35rem;">${item.description || ""}</p>
           </div>
         </div>

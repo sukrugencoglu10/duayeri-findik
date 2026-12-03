@@ -26,8 +26,8 @@
   /* Koyu Kahve/Antrasit Metin */
   --text-muted: #686058;
   --border-color: #E5DFD5;
-  --whatsapp: #25D366;
-  --whatsapp-dark: #1DA851;
+  --whatsapp: #15803D;
+  --whatsapp-dark: #116932;
   --danger: #D9534F;
   --success: #2E7D32;
 
@@ -112,6 +112,18 @@ textarea {
   max-width: 1240px;
   margin: 0 auto;
   padding: 0 1.25rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Başlıklar */
@@ -398,7 +410,7 @@ h4 {
    ========================================================================== */
 .hero-section {
   position: relative;
-  background-image: linear-gradient(180deg, rgba(26, 19, 14, 0.68) 0%, rgba(34, 24, 17, 0.72) 100%), url('../image/hero-bg.jpg.jpeg');
+  background-image: linear-gradient(180deg, rgba(26, 19, 14, 0.68) 0%, rgba(34, 24, 17, 0.72) 100%), url('../image/hero-bg.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -662,7 +674,7 @@ h4 {
   justify-content: center;
   font-size: 0.96rem;
   font-weight: 700;
-  color: var(--brown);
+  color: var(--brown-dark);
   background: #F4E9DC;
   border: 2px solid var(--primary-dark);
   padding: 0.62rem 1.85rem;
@@ -773,7 +785,7 @@ h4 {
   position: relative;
   border-radius: var(--radius-lg);
   overflow: hidden;
-  background-image: url('../görsel/hazelnut.jpeg');
+  background-image: url('../görsel/hazelnut.webp');
   background-size: cover;
   background-position: center;
   padding: 2.75rem 1.75rem;
@@ -926,6 +938,7 @@ h4 {
   grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: stretch;
+  min-height: 460px;
 }
 
 .product-card {
@@ -1181,6 +1194,8 @@ h4 {
   text-transform: uppercase;
 }
 
+.media-card-body h2,
+.media-card-body h3,
 .media-card-body h4 {
   font-size: 1.05rem;
   margin-top: 0.2rem;
@@ -1662,6 +1677,7 @@ h4 {
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
+.footer-col h2,
 .footer-col h3,
 .footer-col h4 {
   color: var(--white);
@@ -1872,7 +1888,7 @@ h4 {
   }
 
   /* Mobilde header logosu yerine footer'daki yuvarlak mühür logo */
-  .brand-logo > img {
+  .brand-logo>img {
     display: none;
   }
 
@@ -2137,6 +2153,7 @@ h4 {
     width: 100%;
   }
 
+  .footer-col h2,
   .footer-col h3,
   .footer-col h4 {
     text-align: center;
@@ -2223,7 +2240,7 @@ h4 {
     padding-top: 0 !important;
   }
 
-  main > .hero-section:first-of-type {
+  main>.hero-section:first-of-type {
     margin-top: 0;
   }
 }
@@ -2321,6 +2338,7 @@ h4 {
     display: block;
   }
 
+  .footer-col h2,
   .footer-col h3,
   .footer-col h4 {
     text-align: left;

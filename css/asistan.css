@@ -125,12 +125,12 @@ body.df-chat-open .floating-whatsapp { display: none; }
   margin-top: 0.65rem;
   padding: 0.55rem 1.1rem;
   border-radius: var(--radius-pill, 50px);
-  background-color: var(--whatsapp, #25D366);
+  background-color: var(--whatsapp, #15803D);
   color: var(--white, #fff) !important;
   font-weight: 700;
   text-decoration: none !important;
 }
-.df-chat__wa:hover { background-color: var(--whatsapp-dark, #1DA851); }
+.df-chat__wa:hover { background-color: var(--whatsapp-dark, #116932); }
 
 .df-chat__typing { display: inline-flex; gap: 5px; padding: 0.3rem 0; }
 .df-chat__typing i {
