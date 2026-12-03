@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/asistan.js": {
+      "includeFiles": "js/data.js",
+      "maxDuration": 30
+    }
+  }
+}

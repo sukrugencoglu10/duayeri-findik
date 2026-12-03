@@ -1,0 +1,251 @@
+/* ==========================================================================
+   DUAYERİ FINDIK — YAPAY ZEKÂ SOHBET ASİSTANI
+   style.css'teki renk değişkenlerini kullanır. Bu dosya style.css'ten SONRA yüklenir.
+   Not: Masaüstünde sitenin tamamı %67 ölçekli (html zoom) olduğu için ölçüler biraz büyük tutuldu.
+   ========================================================================== */
+
+.df-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- "Soru sor" düğmesi (WhatsApp düğmesinin hemen üstünde) ---------- */
+.df-chat-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 104px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.4rem;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: var(--radius-pill, 50px);
+  background-color: var(--primary, #3B5233);
+  color: var(--white, #fff);
+  font: 700 1.15rem var(--font-body, sans-serif);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.df-chat-fab svg { width: 28px; height: 28px; flex: none; }
+.df-chat-fab:hover { background-color: var(--primary-dark, #283A22); transform: translateY(-2px); }
+.df-chat-fab:focus-visible { outline: 3px solid var(--accent, #D4A847); outline-offset: 3px; }
+.df-chat-fab.is-hidden-by-menu,
+body.df-chat-open .df-chat-fab { display: none; }
+
+/* Sohbet açıkken WhatsApp düğmesi pencerenin üstünde kalmasın */
+body.df-chat-open .floating-whatsapp { display: none; }
+
+/* ---------- Sohbet penceresi ---------- */
+.df-chat {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10001;
+  display: flex;
+  flex-direction: column;
+  width: 540px;
+  max-width: calc(100vw - 48px);
+  height: 900px;
+  /* Masaüstünde html zoom: 0.67 → 150vh ekranda ~100vh eder. Zoom kaldırılırsa burayı calc(100vh - 140px) yapın. */
+  max-height: calc(150vh - 220px);
+  background-color: var(--bg-cream, #FAF7F2);
+  border: 1px solid var(--border-color, #E5DFD5);
+  border-radius: var(--radius-lg, 24px);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  font-family: var(--font-body, sans-serif);
+  animation: df-chat-in 0.22s ease-out;
+}
+.df-chat[hidden] { display: none; }
+@keyframes df-chat-in { from { opacity: 0; transform: translateY(14px); } }
+
+.df-chat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  background-color: var(--primary, #3B5233);
+  color: var(--white, #fff);
+}
+.df-chat__head strong { display: block; font-family: var(--font-heading, serif); font-size: 1.45rem; }
+.df-chat__head span { display: block; margin-top: 0.15rem; font-size: 0.95rem; opacity: 0.85; }
+.df-chat__close {
+  display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px;
+  border: 0; border-radius: 50%;
+  background: transparent; color: inherit;
+  cursor: pointer;
+}
+.df-chat__close svg { width: 24px; height: 24px; }
+.df-chat__close:hover { background-color: rgba(255, 255, 255, 0.15); }
+
+/* Başlık, öneriler ve yazma alanı küçülmez; kalan yeri mesajlar alır */
+.df-chat__head, .df-chat__chips, .df-chat__form, .df-chat__note { flex: none; }
+
+.df-chat__log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.df-chat__msg {
+  max-width: 86%;
+  padding: 0.8rem 1.05rem;
+  border-radius: 18px;
+  font-size: 1.15rem;
+  line-height: 1.55;
+  color: var(--text-dark, #2C221E);
+  overflow-wrap: anywhere;
+}
+.df-chat__msg p + p, .df-chat__msg ul + p, .df-chat__msg p + ul { margin-top: 0.45rem; }
+.df-chat__msg ul { padding-left: 1.2rem; list-style: disc; }
+.df-chat__msg a { color: var(--primary-light, #4A7C59); font-weight: 600; text-decoration: underline; }
+.df-chat__msg--bot {
+  align-self: flex-start;
+  background-color: var(--white, #fff);
+  border: 1px solid var(--border-color, #E5DFD5);
+  border-bottom-left-radius: 5px;
+}
+.df-chat__msg--user {
+  align-self: flex-end;
+  background-color: var(--primary, #3B5233);
+  color: var(--white, #fff);
+  border-bottom-right-radius: 5px;
+}
+.df-chat__msg--error { background-color: #FFF6E6; border-color: #F0D7A8; }
+.df-chat__wa {
+  display: inline-block;
+  margin-top: 0.65rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: var(--radius-pill, 50px);
+  background-color: var(--whatsapp, #25D366);
+  color: var(--white, #fff) !important;
+  font-weight: 700;
+  text-decoration: none !important;
+}
+.df-chat__wa:hover { background-color: var(--whatsapp-dark, #1DA851); }
+
+.df-chat__typing { display: inline-flex; gap: 5px; padding: 0.3rem 0; }
+.df-chat__typing i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background-color: var(--brown, #8B5E3C);
+  animation: df-chat-dot 1s infinite ease-in-out;
+}
+.df-chat__typing i:nth-child(2) { animation-delay: 0.15s; }
+.df-chat__typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes df-chat-dot {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-4px); }
+}
+
+.df-chat__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0 1.25rem 0.8rem; }
+.df-chat__chips[hidden] { display: none; }
+.df-chat__chip {
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border-color, #E5DFD5);
+  border-radius: var(--radius-pill, 50px);
+  background-color: var(--white, #fff);
+  color: var(--brown-dark, #5D3A1A);
+  font: 600 1rem var(--font-body, sans-serif);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.df-chat__chip:hover { border-color: var(--primary-light, #4A7C59); color: var(--primary, #3B5233); background-color: var(--bg-sage, #E3EAE0); }
+
+.df-chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem 0.6rem;
+  border-top: 1px solid var(--border-color, #E5DFD5);
+  background-color: var(--white, #fff);
+}
+.df-chat__form textarea {
+  flex: 1;
+  resize: none;
+  max-height: 160px;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid var(--border-color, #E5DFD5);
+  border-radius: 14px;
+  background-color: var(--bg-cream, #FAF7F2);
+  color: var(--text-dark, #2C221E);
+  font: 500 1.15rem var(--font-body, sans-serif);
+  line-height: 1.4;
+}
+.df-chat__form textarea:focus { outline: 2px solid var(--primary-light, #4A7C59); outline-offset: 0; border-color: transparent; }
+.df-chat__send {
+  display: grid; place-items: center; flex: none;
+  width: 52px; height: 52px;
+  border: 0; border-radius: 50%;
+  background-color: var(--primary, #3B5233);
+  color: var(--white, #fff);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.df-chat__send svg { width: 24px; height: 24px; }
+.df-chat__send:hover { background-color: var(--primary-dark, #283A22); }
+.df-chat__send:disabled { opacity: 0.5; cursor: wait; }
+.df-chat__note {
+  padding: 0 1rem 0.75rem;
+  background-color: var(--white, #fff);
+  color: var(--text-muted, #686058);
+  font-size: 0.9rem;
+}
+
+/* ---------- Mobil (sitenin zoom'u burada 1; alt menü ve WhatsApp düğmesi var) ---------- */
+@media (max-width: 768px) {
+  /* WhatsApp düğmesi bottom: 88px, 52px boyunda → hemen üstüne yuvarlak düğme */
+  .df-chat-fab {
+    right: 16px;
+    bottom: 152px;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+  .df-chat-fab span { display: none; }
+  .df-chat-fab svg { width: 24px; height: 24px; }
+
+  .df-chat {
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: none;
+    height: 88vh;
+    height: 88dvh;
+    max-height: none;
+    border-radius: var(--radius-lg, 24px) var(--radius-lg, 24px) 0 0;
+    border-bottom: 0;
+  }
+  .df-chat__head { padding: 0.85rem 1rem; }
+  .df-chat__head strong { font-size: 1.15rem; }
+  .df-chat__head span { font-size: 0.75rem; }
+  .df-chat__log { padding: 1rem; gap: 0.6rem; }
+  .df-chat__msg { max-width: 90%; font-size: 0.95rem; padding: 0.65rem 0.85rem; }
+  /* Öneriler mobilde tek satır, yana kaydırılır: mesajlara yer kalsın */
+  .df-chat__chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 1rem 0.6rem;
+    scrollbar-width: none;
+  }
+  .df-chat__chips::-webkit-scrollbar { display: none; }
+  .df-chat__chip { flex: none; white-space: nowrap; font-size: 0.82rem; padding: 0.42rem 0.8rem; }
+  .df-chat__form { padding: 0.6rem 0.75rem 0.45rem; }
+  .df-chat__form textarea { font-size: 16px; /* iPhone'da otomatik yakınlaştırmayı önler */ }
+  .df-chat__send { width: 44px; height: 44px; }
+  .df-chat__note { font-size: 0.72rem; padding: 0 0.75rem calc(0.6rem + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-chat, .df-chat__typing i { animation: none; }
+  .df-chat-fab { transition: none; }
+}
