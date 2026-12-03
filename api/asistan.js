@@ -94,6 +94,15 @@ function mesajlariTemizle(girdi) {
   return temiz;
 }
 
+// HTTP başlıkları yalnızca ASCII kabul eder ("Fındık" → "Findik")
+function asciiYap(metin) {
+  const harf = { ı: "i", İ: "I", ş: "s", Ş: "S", ğ: "g", Ğ: "G", ü: "u", Ü: "U", ö: "o", Ö: "O", ç: "c", Ç: "C" };
+  return String(metin)
+    .replace(/[ıİşŞğĞüÜöÖçÇ]/g, (c) => harf[c])
+    .normalize("NFKD")
+    .replace(/[^\x20-\x7E]/g, "");
+}
+
 function gonder(res, durum, veri) {
   res.statusCode = durum;
   res.setHeader("content-type", "application/json; charset=utf-8");
@@ -138,8 +147,8 @@ async function handler(req, res) {
       headers: {
         authorization: `Bearer ${anahtar}`,
         "content-type": "application/json",
-        "HTTP-Referer": `https://${host}`,
-        "X-Title": veri.settings.siteName,
+        "HTTP-Referer": `https://${asciiYap(host)}`,
+        "X-Title": asciiYap(veri.settings.siteName),
       },
       body: JSON.stringify({
         model: process.env.ASISTAN_MODEL || MODEL_VARSAYILAN,
