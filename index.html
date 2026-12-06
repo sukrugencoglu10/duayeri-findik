@@ -109,8 +109,15 @@
     .oyun-vitrin-ad span{display:block;font-size:.82rem;color:#6E6258;line-height:1.3}
     .oyun-vitrin-kart--ana{grid-column:1/-1}
     .oyun-vitrin-kart--ana .oyun-vitrin-gorsel{aspect-ratio:21/9}
-    @media (min-width:960px){.oyun-davet{padding:2.6rem 2.5rem}.oyun-kartlar{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.35rem}.oyun-vitrin-ad{padding:1rem 1.1rem 1.1rem}.oyun-vitrin-ad h3{font-size:1.12rem}.oyun-vitrin-ad span{font-size:.88rem}.oyun-vitrin-kart--ana .oyun-vitrin-gorsel{aspect-ratio:28/9}}
-    @media (prefers-reduced-motion:reduce){.oyun-vitrin-kart{transition:none}.oyun-vitrin-kart:hover{transform:none}}
+    .oyun-daha{margin-top:1.15rem}
+    .oyun-daha-ozet{list-style:none;display:flex;align-items:center;justify-content:center;gap:.55rem;width:fit-content;margin:0 auto;padding:.72rem 1.5rem;border-radius:var(--radius-pill);background:#FFFBEF;border:2px solid rgba(111,78,42,.22);color:var(--primary-dark);font-weight:800;font-size:.98rem;cursor:pointer;box-shadow:0 4px 14px rgba(42,30,18,.08);transition:border-color .2s ease,background-color .2s ease}
+    .oyun-daha-ozet::-webkit-details-marker{display:none}
+    .oyun-daha-ozet:hover{border-color:var(--primary);background:#FFFFFF}
+    .oyun-daha-ozet::after{content:"▾";font-size:1.15em;transition:transform .2s ease}
+    .oyun-daha[open] .oyun-daha-ozet::after{transform:rotate(180deg)}
+    .oyun-kartlar--ek{margin-top:1.15rem}
+    @media (min-width:960px){.oyun-davet{padding:2.6rem 2.5rem}.oyun-kartlar{gap:1.35rem}.oyun-vitrin-ad{padding:1rem 1.1rem 1.1rem}.oyun-vitrin-ad h3{font-size:1.12rem}.oyun-vitrin-ad span{font-size:.88rem}.oyun-vitrin-kart--ana .oyun-vitrin-gorsel{aspect-ratio:28/9}}
+    @media (prefers-reduced-motion:reduce){.oyun-vitrin-kart,.oyun-daha-ozet,.oyun-daha-ozet::after{transition:none}.oyun-vitrin-kart:hover{transform:none}}
   </style>
 
   <!-- 🎨 Tam Stil Dosyaları (Render Engellemeden Asenkron) -->
@@ -518,7 +525,11 @@
                 <span>Benzin bitmeden bahçenin otunu biç</span>
               </div>
             </a>
+          </div>
 
+          <details class="oyun-daha">
+            <summary class="oyun-daha-ozet">Diğer 4 Mini Oyunu Göster</summary>
+            <div class="oyun-kartlar oyun-kartlar--ek">
             <!-- 3. Patoz & Harman Oyunu -->
             <a href="patoz.html" class="oyun-vitrin-kart">
               <div class="oyun-vitrin-gorsel">
@@ -629,7 +640,8 @@
                 <span>Eş fındık kartlarını en az hamlede bul</span>
               </div>
             </a>
-          </div>
+            </div>
+          </details>
         </div>
       </div>
     </section>
