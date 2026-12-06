@@ -96,7 +96,7 @@ const DuayeriApp = {
 
   // 🔐 Footer'daki logoya çift tıklandığında Admin Paneline geçiş
   setupSecretAdminAccess() {
-    document.querySelectorAll(".footer-logo-seal").forEach(seal => {
+    document.querySelectorAll(".site-footer .footer-logo-seal").forEach(seal => {
       let lastClickTime = 0;
 
       seal.addEventListener("click", e => {
