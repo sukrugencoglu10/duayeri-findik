@@ -1,32 +1,42 @@
 /* ==========================================================================
    DUAYERİ FINDIK — MOTORLU TIRPAN MİNİ OYUNU (tirpan.html)
    Kütüphane ve görsel dosyası kullanmaz; her şey canvas üzerine çizilir.
+   Aynı oyun köy oyununun (seruven.html) tırpan aşamasında da çalışır: orada
+   DuayeriTirpan("tirpan-", {...}) ile kurulur, evin iki bahçesi art arda biçilir.
    Yayında tirpan.min.js kullanılır: bu dosyayı değiştirince onu da güncelleyin.
    ========================================================================== */
-(() => {
+// onek: öğe id'lerinin başına eklenir | gomulu: { bitti(sonuc), vazgec() } verilirse köy oyununun içindedir
+window.DuayeriTirpan = (onek, gomulu) => {
   "use strict";
 
-  const $ = (id) => document.getElementById(id);
+  const $ = (id) => document.getElementById(onek + id);
   const sahne = $("oyunSahne");
-  if (!sahne) return;
+  if (!sahne) return null;
   const canvas = $("oyunCanvas");
   const ctx = canvas.getContext("2d");
 
   // ---------- Ayarlar (oyunun zorluğu buradan değişir) ----------
-  const BENZIN = 50;
-  const BIDON_EK = 8;
+  const BENZIN = 30;
+  const TOPLAM_BAHCE = 2;
+  const TIRPAN_HEDEF_ORAN = 55; // 2 bahçe ortalaması %55 üstü -> 11 randıman, altı -> 7 randıman
+  const MAX_RANDIMAN = 55;
+  const BAZ_KG_FIYAT = 200; // 55 randıman için kg fiyatı (her 5 puan kayıp −20 TL)
+  const BAHCE_MAX_KG = 200; // 2 bahçe toplam max 400 kg
+  const FIDAN_RANDIMAN_CEZA = 3;
+  const DUSUK_ORAN_RANDIMAN_CEZA = 5;
+  const BIDON_EK = gomulu ? 8 : 5;
   const BAHCE_EK = 20;
   const FIDAN_CEZA = 5;
   const TAS_BEKLEME = 1.1;
   const BITIS_ORANI = 0.88;
   const HIZ = 275;
   const UNVANLAR = [
-    [3200, "Bahçenin Efendisi", "Bu bahçede ot bitmeye korkar!"],
-    [2000, "Tırpan Ustası", "Komşular da seni çağıracak."],
-    [1000, "Bahçe Bakıcısı", "Bir dönümü devirdin, eline sağlık."],
+    [65000, "Bahçenin Efendisi", "Yüksek randıman, rekor kazanç!"],
+    [45000, "Tırpan Ustası", "İki bahçeyi de tertemiz çıkardın."],
+    [25000, "Bahçe Bakıcısı", "Güzel hasat, fidanlara dikkat edersen kazanç uçar."],
     [0, "Tırpan Çırağı", "Motor ısındı, bir daha dene!"],
   ];
-  const REKOR_ANAHTARI = "duayeri-tirpan-rekor";
+  const REKOR_ANAHTARI = "duayeri-tirpan-tl-rekor";
   const SES_ANAHTARI = "duayeri-oyun-ses";
 
   const HUCRE = 20;
@@ -40,7 +50,7 @@
 
   const oku = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* gizli sekme */ } };
-  const olay = (ad, veri) => window.DuayeriTracker && window.DuayeriTracker.pushEvent(ad, Object.assign({ oyun: "tirpan" }, veri));
+  const olay = (ad, veri) => window.DuayeriTracker && window.DuayeriTracker.pushEvent(ad, Object.assign({ oyun: "tirpan" }, gomulu ? { yer: "seruven" } : null, veri));
   const rast = (a, b) => a + Math.random() * (b - a);
   const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
   const uzak = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -261,6 +271,7 @@
   }
 
   function boyutla() {
+    if (gomulu && durum === "hazir") return;
     if (durum === "hazir") {
       dunyaKur();
       bahceKur();
@@ -504,7 +515,23 @@
   let fare = null, cubuk = null;
 
   function yeniOyun() {
-    return { benzin: BENZIN, alanSkor: 0, bahce: 1, biten: 0, fidan: 0, sayim: 3, gecis: 0, stop: 0, korunma: 0, uyari: 0 };
+    return {
+      benzin: BENZIN,
+      alanSkor: 0,
+      bahce: 1,
+      biten: 0,
+      fidan: 0,
+      randiman: MAX_RANDIMAN,
+      toplamSure: 0,
+      bahceOranlari: [],
+      sayim: 3,
+      gecis: 0,
+      stop: 0,
+      stopSure: 1,
+      korunma: 0,
+      uyari: 0,
+      ad: "",
+    };
   }
 
   function yaziEkle(x, y, metin, renk, boy) {
@@ -652,7 +679,7 @@
     if (oyun.stop <= 0 && oyun.korunma <= 0) {
       const t = taslar.find((o) => uzak(o, b) < 30);
       if (t) {
-        oyun.stop = TAS_BEKLEME;
+        oyun.stop = oyun.stopSure = TAS_BEKLEME;
         oyun.korunma = TAS_BEKLEME + 1.2;
         sarsinti = azHareket ? 0 : 0.35;
         yaziEkle(t.x, t.y - 40, "Taş! Motor durdu", "#A32A1C", 28);
@@ -666,9 +693,14 @@
         if (f.kesik || Math.hypot(f.x - b.x, f.y + 10 - b.y) > 27) return;
         f.kesik = true;
         oyun.fidan++;
-        oyun.benzin = Math.max(0.01, oyun.benzin - FIDAN_CEZA);
+        if (gomulu) {
+          oyun.benzin = Math.max(0.01, oyun.benzin - FIDAN_CEZA);
+          yaziEkle(f.x, f.y - 40, "Fidan gitti! −" + FIDAN_CEZA + " sn", "#A32A1C", 28);
+        } else {
+          oyun.randiman = Math.max(20, oyun.randiman - FIDAN_RANDIMAN_CEZA);
+          yaziEkle(f.x, f.y - 40, "Genç fidan! Randıman −" + FIDAN_RANDIMAN_CEZA, "#A32A1C", 28);
+        }
         sarsinti = azHareket ? 0 : 0.3;
-        yaziEkle(f.x, f.y - 40, "Fidan gitti! −" + FIDAN_CEZA + " sn", "#A32A1C", 28);
         parcaSac(f.x, f.y, ["#9CC65A", "#7FB044", "#C8321F"], 14, 260);
         if (navigator.vibrate) navigator.vibrate(60);
         SES.fidan();
@@ -698,7 +730,7 @@
       } else if (Math.ceil(oyun.sayim) !== once) SES.sayim();
       motorSesi(0.35);
     } else if (durum === "oyun") {
-      oyun.benzin -= dt;
+      if (!gomulu || oyun.stop <= 0) oyun.benzin -= dt;
       oyun.stop = Math.max(0, oyun.stop - dt);
       oyun.korunma = Math.max(0, oyun.korunma - dt);
       carpismalar(yuru(dt));
@@ -707,18 +739,13 @@
       if (kalan <= 5 && kalan > 0 && kalan !== oyun.uyari) SES.sayim();
       oyun.uyari = kalan;
       gosterge();
-      if (oyun.benzin <= 0) { bitir(); return; }
+      if (oyun.benzin <= 0) {
+        bahceyiKapat(false);
+        return;
+      }
       if (kesilenHucre / toplamHucre >= BITIS_ORANI) {
-        durum = "gecis";
-        oyun.gecis = 0;
-        oyun.biten++;
-        oyun.alanSkor += toplamHucre - kesilenHucre;
-        kesilenHucre = toplamHucre;
-        oyun.benzin += BAHCE_EK;
-        yaziEkle(W / 2, H * 0.4, "Bahçe tertemiz!", "#2F4D26", 48);
-        yaziEkle(W / 2, H * 0.4 + 56, "+" + BAHCE_EK + " sn benzin", "#8A4B12", 32);
-        SES.bahce();
-        gosterge();
+        bahceyiKapat(true);
+        return;
       }
     } else if (durum === "gecis") {
       const once = oyun.gecis;
@@ -727,9 +754,10 @@
       motorSesi(0.3);
       if (once < 1.5 && oyun.gecis >= 1.5) {
         oyun.bahce++;
+        oyun.benzin = BENZIN;
         bahceKur();
         otSaydam = 1;
-        yaziEkle(W / 2, H * 0.45, oyun.bahce + ". bahçe", "#2F4D26", 50);
+        yaziEkle(W / 2, H * 0.45, bahceAdi() + " (" + BENZIN + " sn)", "#2F4D26", 46);
         gosterge();
       }
       if (oyun.gecis >= 2.1) durum = "oyun";
@@ -846,7 +874,7 @@
     ctx.restore();
 
     if (oyun.stop > 0 && durum === "oyun") {
-      const o = 1 - oyun.stop / TAS_BEKLEME;
+      const o = 1 - oyun.stop / oyun.stopSure;
       ctx.strokeStyle = "rgba(255,251,239,.9)";
       ctx.lineWidth = 8;
       ctx.beginPath();
@@ -929,6 +957,11 @@
     if (durum === "sayim") {
       const n = Math.max(1, Math.ceil(oyun.sayim)), kesir = oyun.sayim - Math.floor(oyun.sayim);
       kabartmaYazi(String(n), W / 2, H * 0.45, azHareket ? 110 : 92 + kesir * 44, "#8A4B12", 1);
+      if (gomulu) {
+        kabartmaYazi("Önce " + oyun.adlar[0] + ", sonra " + oyun.adlar[1], W / 2, H * 0.45 - 104, 34, "#2F4D26", 1);
+        kabartmaYazi("Her bahçe " + BENZIN + " sn, ortalama %" + TIRPAN_HEDEF_ORAN + " üstü +11 randıman", W / 2, H * 0.45 + 92, 22, "#8A4B12", 1);
+        kabartmaYazi("Taşa ve genç fidana değme!", W / 2, H * 0.45 + 126, 22, "#A32A1C", 1);
+      }
     }
   }
 
@@ -937,7 +970,7 @@
     sonZaman = z;
     guncelle(dt);
     ciz();
-    const surer = durum === "sayim" || durum === "oyun" || durum === "gecis" || (durum === "hazir" && !azHareket && gorunur) ||
+    const surer = durum === "sayim" || durum === "oyun" || durum === "gecis" || (durum === "hazir" && !gomulu && !azHareket && gorunur) ||
       (durum === "bitti" && (parcalar.length || yazilar.length));
     donguId = surer ? requestAnimationFrame(dongu) : 0;
   }
@@ -951,27 +984,66 @@
     donguId = 0;
   }
 
+  // Köy oyununda bahçelerin adı vardır (Havli, Kırık...), tek başına oynarken sırası yazar
+  const bahceAdi = () => (oyun.adlar && oyun.adlar[oyun.bahce - 1]) || oyun.bahce + ". bahçe";
+
+  function bahceyiKapat(tamBitti) {
+    const oran = tamBitti ? 1 : Math.min(1, kesilenHucre / toplamHucre / BITIS_ORANI);
+    const harcanan = Math.max(0, BENZIN - Math.max(0, oyun.benzin));
+    oyun.toplamSure += harcanan;
+    oyun.bahceOranlari.push(oran);
+    if (tamBitti) {
+      oyun.biten++;
+      oyun.alanSkor += toplamHucre - kesilenHucre;
+      kesilenHucre = toplamHucre;
+    }
+    const yuzde = Math.round(oran * 100);
+    if (oran < 0.75) {
+      oyun.randiman = Math.max(20, oyun.randiman - DUSUK_ORAN_RANDIMAN_CEZA);
+      yaziEkle(W / 2, H * 0.4, bahceAdi() + " %" + yuzde + " (<%75)!", "#A32A1C", 40);
+      yaziEkle(W / 2, H * 0.4 + 52, "Randıman −" + DUSUK_ORAN_RANDIMAN_CEZA, "#A32A1C", 32);
+      SES.fidan();
+    } else {
+      yaziEkle(W / 2, H * 0.4, bahceAdi() + " %" + yuzde + " tamam!", "#2F4D26", 44);
+      SES.bahce();
+    }
+    gosterge();
+    if (oyun.bahce < TOPLAM_BAHCE) {
+      durum = "gecis";
+      oyun.gecis = 0;
+    } else if (gomulu) {
+      const ort = Math.round((oyun.bahceOranlari.reduce((a, b) => a + b, 0) / TOPLAM_BAHCE) * 100);
+      const kazanilanR = ort >= TIRPAN_HEDEF_ORAN ? 11 : 7;
+      const sonuc = { fidan: oyun.fidan, oran: ort, randiman: kazanilanR };
+      kapat();
+      setTimeout(() => gomulu.bitti(sonuc), 0);
+    } else {
+      bitir();
+    }
+  }
+
   // ---------- Göstergeler ve ekranlar ----------
-  const el = { skor: $("oyunSkor"), sure: $("oyunSure"), oran: $("oyunOran"), cubuk: $("oyunCubuk"), ses: $("oyunSes") };
+  const el = { skor: $("oyunSkor"), sure: $("oyunSure"), oran: $("oyunOran"), randiman: $("oyunRandiman"), cubuk: $("oyunCubuk"), ses: $("oyunSes") };
   const ekranlar = { hazir: $("oyunGiris"), durdu: $("oyunDurdu"), bitti: $("oyunSonuc") };
   const sonYazilan = {};
   function metin(ad, v) {
-    if (sonYazilan[ad] === v) return;
+    if (sonYazilan[ad] === v || !el[ad]) return;
     sonYazilan[ad] = v;
     el[ad].textContent = v;
   }
   const aktifMi = () => durum === "oyun" || durum === "sayim" || durum === "gecis";
 
   function gosterge() {
-    metin("skor", String(oyun.alanSkor));
+    metin("skor", gomulu ? String(oyun.alanSkor) : oyun.bahce + "/" + TOPLAM_BAHCE);
     metin("sure", String(Math.max(0, Math.ceil(oyun.benzin))));
     metin("oran", String(Math.min(100, Math.floor((kesilenHucre / toplamHucre / BITIS_ORANI) * 100))));
+    if (el.randiman) metin("randiman", String(oyun.randiman));
     el.cubuk.style.transform = "scaleX(" + sinirla(oyun.benzin / BENZIN, 0, 1) + ")";
     sahne.classList.toggle("son-saniyeler", oyun.benzin <= 5);
   }
 
   function ekranGoster(ad) {
-    Object.keys(ekranlar).forEach((k) => { ekranlar[k].hidden = k !== ad; });
+    Object.keys(ekranlar).forEach((k) => { if (ekranlar[k]) ekranlar[k].hidden = k !== ad; });
     sahne.classList.toggle("oynaniyor", !ad);
   }
 
@@ -984,9 +1056,10 @@
     fare = cubuk = null;
   }
 
-  function basla() {
+  function basla(tur) {
     sesHazirla();
     oyun = yeniOyun();
+    if (gomulu) Object.assign(oyun, tur);
     parcalar = [];
     yazilar = [];
     otSaydam = 1;
@@ -1028,7 +1101,24 @@
     donguBaslat();
   }
 
+  // Köy oyununda: tırpan sahnesini kapatıp sırayı köye bırakır
+  function kapat() {
+    durum = "hazir";
+    parcalar = [];
+    yazilar = [];
+    girdiSifirla();
+    donguDurdur();
+    motorSesi(0);
+    sahne.hidden = true;
+    sahne.classList.remove("oynaniyor");
+  }
+
   function cik() {
+    if (gomulu) {
+      kapat();
+      gomulu.vazgec();
+      return;
+    }
     durum = "hazir";
     oyun = yeniOyun();
     yazilar = [];
@@ -1046,27 +1136,38 @@
   function bitir() {
     durum = "bitti";
     motorSesi(0);
+    const toplamOran = oyun.bahceOranlari.reduce((a, b) => a + b, 0);
+    const kilo = Math.round(toplamOran * BAHCE_MAX_KG);
+    const randiman = oyun.randiman;
+    const kayip = Math.max(0, MAX_RANDIMAN - randiman);
+    const dusulenFiyat = Math.floor(kayip / 5) * 20;
+    const kgFiyat = Math.max(40, BAZ_KG_FIYAT - dusulenFiyat);
+    const toplamTL = kilo * kgFiyat;
+    const sureSn = Math.round(oyun.toplamSure);
+
     const eski = Number(oku(REKOR_ANAHTARI)) || 0;
-    const skor = oyun.alanSkor, rekor = skor > eski;
-    if (rekor) yaz(REKOR_ANAHTARI, String(skor));
-    const unvan = UNVANLAR.find((u) => skor >= u[0]);
+    const rekor = toplamTL > eski;
+    if (rekor) yaz(REKOR_ANAHTARI, String(toplamTL));
+    const unvan = UNVANLAR.find((u) => toplamTL >= u[0]) || UNVANLAR[UNVANLAR.length - 1];
+    oyun.sonSonuc = { kilo, randiman, kgFiyat, toplamTL, sureSn };
+
     $("sonucUnvan").textContent = unvan[1];
-    $("sonucNot").textContent = unvan[2];
-    $("sonucSkor").textContent = skor;
-    $("sonucBahce").textContent = oyun.biten;
-    $("sonucFidan").textContent = oyun.fidan;
-    $("sonucRekor").textContent = Math.max(eski, skor);
+    $("sonucNot").textContent = kilo + " kg fındık × " + kgFiyat + " ₺/kg (Randıman " + randiman + "/" + MAX_RANDIMAN + ") • " + unvan[2];
+    $("sonucSkor").textContent = toplamTL.toLocaleString("tr-TR");
+    if ($("sonucZaman")) $("sonucZaman").textContent = sureSn + " sn";
+    if ($("sonucRandiman")) $("sonucRandiman").textContent = randiman + " / " + MAX_RANDIMAN;
+    if ($("sonucKilo")) $("sonucKilo").textContent = kilo + " kg";
     $("sonucYeniRekor").hidden = !rekor;
     ekranGoster("bitti");
     SES.bitis();
     $("sonucUnvan").focus({ preventScroll: true });
-    olay("oyun_bitti", { skor, bahce: oyun.biten });
+    olay("oyun_bitti", { tl: toplamTL, kilo, randiman, sure: sureSn });
   }
 
   function rekorYaz() {
     const r = Number(oku(REKOR_ANAHTARI)) || 0;
     $("girisRekor").hidden = !r;
-    $("girisRekor").textContent = "Rekorun: " + r + " m²";
+    $("girisRekor").textContent = "Rekorun: " + r.toLocaleString("tr-TR") + " ₺";
   }
 
   function sesYaz() {
@@ -1077,8 +1178,9 @@
 
   async function paylas() {
     const adres = location.origin + location.pathname;
-    const yazi = "Duayeri Fındık bahçesinde motorlu tırpanla " + oyun.alanSkor + " m² ot biçtim! Beni geçebilir misin?";
-    olay("oyun_paylas", { skor: oyun.alanSkor });
+    const s = oyun.sonSonuc || { kilo: 0, randiman: MAX_RANDIMAN, toplamTL: 0 };
+    const yazi = "Duayeri Fındık Tırpan oyununda 2 bahçeden " + s.kilo + " kg fındık (" + s.randiman + " randıman) ile " + s.toplamTL.toLocaleString("tr-TR") + " ₺ kazandım! Beni geçebilir misin?";
+    olay("oyun_paylas", { tl: s.toplamTL, kilo: s.kilo, randiman: s.randiman });
     if (navigator.share) {
       try {
         await navigator.share({ title: "Tırpan Oyunu", text: yazi, url: adres });
@@ -1142,14 +1244,16 @@
   window.addEventListener("blur", duraklat);
   document.addEventListener("visibilitychange", () => { if (document.hidden) duraklat(); });
 
-  $("oyunBasla").addEventListener("click", basla);
-  $("oyunTekrar").addEventListener("click", basla);
   $("oyunDevam").addEventListener("click", devam);
   $("oyunCik").addEventListener("click", cik);
-  $("sonucKapat").addEventListener("click", cik);
-  $("oyunPaylas").addEventListener("click", paylas);
-  $("oyunPaketler").addEventListener("click", () => olay("oyun_paket_tikla", { skor: oyun.alanSkor }));
   $("oyunDuraklat").addEventListener("click", duraklat);
+  if (!gomulu) {
+    $("oyunBasla").addEventListener("click", basla);
+    $("oyunTekrar").addEventListener("click", basla);
+    $("sonucKapat").addEventListener("click", cik);
+    $("oyunPaylas").addEventListener("click", paylas);
+    $("oyunPaketler").addEventListener("click", () => olay("oyun_paket_tikla", { skor: oyun.alanSkor }));
+  }
   el.ses.addEventListener("click", () => {
     sesAcik = !sesAcik;
     yaz(SES_ANAHTARI, sesAcik ? "1" : "0");
@@ -1164,13 +1268,13 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver((g) => {
       gorunur = g[0].isIntersecting;
-      if (gorunur && durum === "hazir") donguBaslat();
+      if (gorunur && durum === "hazir" && !gomulu) donguBaslat();
       if (!gorunur) duraklat();
     }).observe(sahne);
   }
 
   sesYaz();
-  rekorYaz();
+  if (!gomulu) rekorYaz();
   boyutla();
   let sonOlcu = sahne.clientWidth + "x" + sahne.clientHeight;
   const olcuDegisti = () => {
@@ -1181,6 +1285,21 @@
   };
   if ("ResizeObserver" in window) new ResizeObserver(olcuDegisti).observe(sahne);
   else window.addEventListener("resize", olcuDegisti);
+  if (gomulu) {
+    return {
+      // tur: { adlar: [ilk bahçe, ikinci bahçe] }
+      basla(tur) {
+        sahne.hidden = false;
+        sesAcik = oku(SES_ANAHTARI) !== "0";
+        sesYaz();
+        basla(tur);
+      },
+      duruyorMu: () => durum === "durdu",
+    };
+  }
   $("oyunBasla").disabled = false;
   donguBaslat();
-})();
+  return null;
+};
+
+if (document.querySelector("#oyunSahne.oyun-sahne--tirpan")) window.DuayeriTirpan("");

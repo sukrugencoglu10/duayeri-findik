@@ -1,7 +1,7 @@
 /* ==========================================================================
    DUAYERİ FINDIK — DUAYERİ HASAT SERÜVENİ (seruven.html)
-   3 evli köy haritası, her evin 2 bahçesi ve 9 işlik gerçek Karadeniz fındık
-   sezonu. Sezon süreyle yarışılır: en kısa sürede bitiren kazanır.
+   3 evli köy haritası, her evin 2 bahçesi ve 5 basamaklı fındık sezonu. Tırpan
+   ve toplama iki bahçede ayrı ayrı yapılır. Sezon süreyle yarışılır: en kısa sürede bitiren kazanır.
    Tırpan aşamasında tirpan.js'teki oyunun kendisi çalışır.
    Yayında seruven.min.js kullanılır: bu dosyayı değiştirince onu da güncelleyin.
    ========================================================================== */
@@ -14,7 +14,7 @@
   const canvas = $("oyunCanvas");
   const ctx = canvas.getContext("2d");
 
-  const KAYIT_ANAHTARI = "duayeri-seruven-v2";
+  const KAYIT_ANAHTARI = "duayeri-seruven-v3";
   const YARIS_ANAHTARI = "duayeri-seruven-yaris";
   const AD_ANAHTARI = "duayeri-seruven-ad";
   const SES_ANAHTARI = "duayeri-oyun-ses";
@@ -32,31 +32,36 @@
     return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
   };
 
-  // ---------- 9 İş Tanımı ----------
+  // ---------- 5 Basamak Tanımı ----------
   const ASAMALAR = [
-    { ad: "Tırpanla Ot Biç",          kisa: "Tırpan" },
-    { ad: "Fındık Topla",             kisa: "Toplama" },
-    { ad: "Harmana Ser (Muşamba)",    kisa: "Harman Kurutma" },
-    { ad: "Patoz & Çuvallama",        kisa: "Patoz" },
-    { ad: "Dene Fındık Kurut",        kisa: "Dene Kurutma" },
-    { ad: "Çuvalla & Sat",            kisa: "Satış" },
-    { ad: "Işkın & Dal Kesme",        kisa: "Budama" },
-    { ad: "Odun Kes & Odunluğa Diz",  kisa: "Odunluk" },
-    { ad: "Gübre & İlaçlama",         kisa: "Gübreleme" },
+    { ad: "Tırpan",         kisa: "Tırpan" },
+    { ad: "Fındık Toplama", kisa: "Fındık Toplama" },
+    { ad: "I. Kurutma",     kisa: "I. Kurutma" },
+    { ad: "Patoz",          kisa: "Patoz" },
+    { ad: "II. Kurutma",    kisa: "II. Kurutma" },
   ];
 
-  // Bahçe işleri iki bahçede ayrı ayrı, harman ve ev işleri bir kez yapılır (bahce: 0, 1 ya da yok)
-  const ADIMLAR = [];
-  ASAMALAR.forEach((_, is) => {
-    if ([0, 1, 6, 8].includes(is)) ADIMLAR.push({ is, bahce: 0 }, { is, bahce: 1 });
-    else ADIMLAR.push({ is, bahce: -1 });
-  });
-  const ADIM_SAYISI = ADIMLAR.length;
-  const isBitti = (evKayit, is, bahce) => evKayit.asama > ADIMLAR.findIndex((a) => a.is === is && a.bahce === bahce);
-  const adimYaz = (evId, no) => {
-    const a = ADIMLAR[no];
-    return (no + 1) + "/" + ADIM_SAYISI + " " + (a.bahce >= 0 ? EV_TANIMLARI[evId].bahceler[a.bahce] + " " : "") + ASAMALAR[a.is].kisa;
+  // Tırpan ve toplama iki bahçede de yapılır, basamağın oranı ikisinin ortalamasıdır.
+  // Tırpan iki bahçeyi tek turda kendi bitirir; toplamada bahçeler burada sırayla açılır (ikiBahce)
+  const ADIMLAR = ASAMALAR.map((_, is) => ({ is, ikiBahce: is === 1 }));
+  const ADIM_SAYISI = ADIMLAR.length; // 5 basamak
+  const isBitti = (evKayit, is) => evKayit.asama > is;
+  // Sıradaki bahçe (0 ya da 1); iş harmandaysa -1
+  const siradakiBahce = (evKayit) => {
+    const adim = ADIMLAR[evKayit.asama];
+    return adim && adim.ikiBahce ? (evKayit.bahceOran || []).length : -1;
   };
+  const adimYaz = (evId, no) => {
+    const b = siradakiBahce(kayit.evler[evId]);
+    return (no + 1) + "/5 " + (b >= 0 ? EV_TANIMLARI[evId].bahceler[b] + " " : "") + (no === 1 ? "Toplama" : ASAMALAR[no].kisa);
+  };
+
+  function satisFiyati(r) {
+    if (r >= 50) return 350;
+    if (r >= 45) return 300;
+    if (r >= 40) return 250;
+    return 0; // 40-35: Bu fındık alınmaz
+  }
 
   // ---------- 3 Ev / Parsel (Sağ alttaki ev hariç!) ----------
   // Parsel ayrac yüksekliğinde ikiye bölünür: evin olduğu taraf ilk bahçe (Havli), öbür taraf ikinci bahçe
@@ -65,7 +70,7 @@
       id: 0,
       ad: "Sinan'ın Evi",
       bahceler: ["Havli", "Namazglebi"],
-      ayrac: 0.21,
+      ayrac: 0.25,
       cesit: "Çakıldak Fındık",
       hedefKg: 320,
       fiyat: 155,
@@ -77,7 +82,7 @@
       id: 1,
       ad: "Şükrü'nün Evi",
       bahceler: ["Havli", "Namazglebi"],
-      ayrac: 0.19,
+      ayrac: 0.225,
       cesit: "Yağlı Fındık",
       hedefKg: 260,
       fiyat: 175,
@@ -89,7 +94,7 @@
       id: 2,
       ad: "Fatih'in Evi",
       bahceler: ["Havli", "Kırık"],
-      ayrac: 0.85,
+      ayrac: 0.88,
       cesit: "Tombul Fındık",
       hedefKg: 290,
       fiyat: 165,
@@ -115,7 +120,7 @@
       para: 0,
       satilanKg: 0,
       odunIstif: 0,
-      evler: EV_TANIMLARI.map(() => ({ asama: 0, kalite: 100, sure: 0 })),
+      evler: EV_TANIMLARI.map(() => ({ asama: 0, randiman: 0, sonuclar: [], satildi: false, kalite: 100, sure: 0 })),
     };
   }
 
@@ -133,7 +138,7 @@
 
   // ---------- Süre yarışı ----------
   const adTemizle = (ad) => String(ad || "").replace(/\s+/g, " ").trim().slice(0, 14);
-  const hepsiBitti = () => kayit.evler.every((e) => e.asama >= ADIM_SAYISI);
+  const hepsiBitti = () => kayit.evler.every((e) => e.satildi);
 
   // Meydan okuma bağlantısı: seruven.html?rakip=Ad&sure=saniye
   const rakip = (() => {
@@ -200,6 +205,16 @@
   const elEylem = $("seruvenEylem");
   const elEylemBtn = $("eylemBtn");
   const elGiris = $("oyunGiris");
+  const elTakip = $("seruvenTakip");
+  const elTakipBaslik = $("takipBaslik");
+  const elTakipBasamaklar = $("takipBasamaklar");
+  const elTakipRandiman = $("takipRandiman");
+  const elTakipKg = $("takipKg");
+  const elTakipTl = $("takipTl");
+  const elTakipBarem = $("takipBarem");
+  const elTakipNot = $("takipNot");
+  const elTakipDevam = $("takipDevam");
+  const elTakipHarita = $("takipHarita");
   const elSonuc = $("oyunSonuc");
   const elBasla = $("oyunBasla");
   const elSifirla = $("oyunSifirla");
@@ -285,7 +300,7 @@
   // Saat yalnızca oynarken işler; mola, sekme değiştirme ve oyundan çıkma süreden yemez
   function saatIsle(gecen) {
     const oynaniyor = ekran === "harita" || ekran === "gorev" || (ekran === "tirpan" && !tirpan.duruyorMu());
-    if (!oynaniyor || gecen > 1 || hepsiBitti()) return;
+    if (!oynaniyor || gecen > 0.25 || hepsiBitti()) return;
     kayit.sure += gecen;
     if (aktifEv >= 0) kayit.evler[aktifEv].sure += gecen;
     sureGoster();
@@ -337,14 +352,14 @@
       // 1. Tırpan: motorlu tırpan oyununun kendisi, kendi sahnesinde açılır
       ekran = "tirpan";
       gorev = null;
-      tirpan.basla({ ad: EV_TANIMLARI[evId].bahceler[adim.bahce], bahce: adim.bahce + 1 });
+      tirpan.basla({ adlar: EV_TANIMLARI[evId].bahceler });
       return;
     }
     if (asama === 1) {
-      // 2. Fındık Toplama: 14 fındık yakala
-      gorev = { tip: 1, sepetX: 0.5, dusen: [], uret: 0.2, toplanan: 0, hedef: 14 };
+      // 2. Fındık Toplama: 14 fındık yakala (kaçırılanlar oranı etkiler)
+      gorev = { tip: 1, sepetX: 0.5, dusen: [], uret: 0.2, toplanan: 0, kacirilan: 0, hedef: 14 };
     } else if (asama === 2 || asama === 4) {
-      // 3. & 5. Harmana Serme & Yağmurda Muşamba (2 = zuruflu, 4 = dene)
+      // 3. I. Kurutma & 5. II. Kurutma (Harmana Serme & Yağmurda Muşamba)
       const deneMi = asama === 4;
       gorev = {
         tip: asama,
@@ -362,8 +377,8 @@
       elEylem.hidden = false;
       eylemButonuGuncelle();
     } else if (asama === 3) {
-      // 4. Patoz: 8 çöpü ayıkla + fındıklar çuvala aksın
-      gorev = { tip: 3, ogeler: [], uret: 0.2, ayiklanan: 0, hedef: 8 };
+      // 4. Patoz: 8 çöpü ayıkla (kaçan çöpler oranı etkiler)
+      gorev = { tip: 3, ogeler: [], uret: 0.2, ayiklanan: 0, kacan: 0, hedef: 8 };
     } else if (asama === 5) {
       // 6. Çuvallama & Satış
       gorev = { tip: 5, cuval: 0, hedef: 5, satildi: false };
@@ -408,24 +423,127 @@
     }
   }
 
-  function adimIlerlet() {
+  function adimOraniHesapla() {
+    if (!gorev) return 100;
+    if (gorev.tip === 1) return Math.round((gorev.toplanan / Math.max(1, gorev.toplanan + (gorev.kacirilan || 0))) * 100);
+    if (gorev.tip === 2 || gorev.tip === 4) return Math.max(20, Math.round(100 - (gorev.islanma || 0) * 18));
+    if (gorev.tip === 3) return Math.round((gorev.ayiklanan / Math.max(1, gorev.ayiklanan + (gorev.kacan || 0))) * 100);
+    return 100;
+  }
+
+  // İlk bahçenin oranını yazar; basamak için ikinci bahçe de gerekiyorsa true döner
+  function ilkBahceMi(oran) {
     const evKayit = kayit.evler[aktifEv];
-    if (ADIMLAR[evKayit.asama].is === 7) kayit.odunIstif += 1;
+    if (siradakiBahce(evKayit) !== 0) return false;
+    evKayit.bahceOran = [oran];
+    kaydet();
+    return true;
+  }
+
+  function adimIlerlet(oran, ozelRandiman) {
+    const evKayit = kayit.evler[aktifEv];
+    if (ozelRandiman == null && evKayit.bahceOran && evKayit.bahceOran.length) oran = (evKayit.bahceOran[0] + oran) / 2;
+    evKayit.bahceOran = [];
+    const yuzde = sinirla(Math.round(oran == null ? 100 : oran), 0, 100);
+    const ekRandiman = ozelRandiman != null ? ozelRandiman : (yuzde >= 50 ? 11 : 7);
+    evKayit.randiman = (evKayit.randiman || 0) + ekRandiman;
+    if (!Array.isArray(evKayit.sonuclar)) evKayit.sonuclar = [];
+    evKayit.sonuclar[evKayit.asama] = { oran: yuzde, randiman: ekRandiman };
     evKayit.asama++;
     kaydet();
-    olay("seruven_asama", { ev: EV_TANIMLARI[aktifEv].ad, asama: evKayit.asama });
+    olay("seruven_asama", { ev: EV_TANIMLARI[aktifEv].ad, asama: evKayit.asama, oran: yuzde, ekRandiman });
+    return { yuzde, ekRandiman };
   }
 
   function asamaTamamla() {
     if (gecisKalan > 0) return;
-    const adim = ADIMLAR[kayit.evler[aktifEv].asama];
-    const yer = adim.bahce >= 0 ? EV_TANIMLARI[aktifEv].bahceler[adim.bahce] + ": " : "";
+    const evKayit = kayit.evler[aktifEv];
+    const adim = ADIMLAR[evKayit.asama];
+    const oran = adimOraniHesapla();
+    if (ilkBahceMi(oran)) {
+      ses.bitti();
+      const adlar = EV_TANIMLARI[aktifEv].bahceler;
+      yazi(W / 2, H * 0.42, "✓ " + adlar[0] + " tamam (%" + oran + "), sıra " + adlar[1] + " bahçesinde!", "#2B6B2E");
+      parcacik(W / 2, H * 0.45, "#F2C12E", 16);
+      gecisKalan = 1.25;
+      hudGuncelle();
+      return;
+    }
+    const { yuzde, ekRandiman } = adimIlerlet(oran);
     ses.bitti();
-    yazi(W / 2, H * 0.44, "✓ " + yer + ASAMALAR[adim.is].ad + " Tamamlandı!", "#2B6B2E");
+    yazi(W / 2, H * 0.42, "✓ " + ASAMALAR[adim.is].ad + " (%" + yuzde + ") → +" + ekRandiman + " Randıman!", ekRandiman === 11 ? "#2B6B2E" : "#9C6708");
     parcacik(W / 2, H * 0.45, "#F2C12E", 16);
-    adimIlerlet();
     elEylem.hidden = true;
     gecisKalan = 1.25;
+    hudGuncelle();
+  }
+
+  function takipPaneliAc(evId) {
+    aktifEv = evId;
+    const ev = EV_TANIMLARI[evId];
+    const ek = kayit.evler[evId];
+    ekran = "takip";
+    gorev = null;
+    gecisKalan = 0;
+    elEylem.hidden = true;
+
+    elTakipBaslik.textContent = ev.ad + " (" + ev.cesit + ") — 5 Basamak";
+    elTakipBasamaklar.innerHTML = ASAMALAR.map((a, i) => {
+      const s = ek.sonuclar && ek.sonuclar[i];
+      let cls = "";
+      let alt = "Bekliyor";
+      if (s) {
+        cls = s.randiman >= 11 ? "tamam" : "dusuk";
+        alt = "%" + s.oran + " → +" + s.randiman + " R";
+      } else if (i === ek.asama) {
+        cls = "aktif";
+        alt = "Sıradaki";
+      }
+      return "<li class=\"" + cls + "\">" + (i + 1) + ". " + a.ad + "<b>" + alt + "</b></li>";
+    }).join("");
+
+    const r = ek.randiman || 0;
+    const fiyat = satisFiyati(r);
+    const kg = ev.hedefKg;
+    const tl = ek.asama >= ADIM_SAYISI ? kg * fiyat : 0;
+
+    elTakipRandiman.textContent = r + " / 55";
+    elTakipKg.textContent = kg + " kg";
+    elTakipTl.textContent = ek.asama < ADIM_SAYISI
+      ? "5 basamak bitince"
+      : (fiyat > 0 ? tl.toLocaleString("tr-TR") + " ₺ (" + fiyat + " ₺/kg)" : "Bu fındık alınmaz");
+
+    elTakipBarem.querySelectorAll("tr").forEach((tr) => {
+      const min = Number(tr.dataset.min);
+      const uyuyor = ek.asama >= ADIM_SAYISI && (
+        (min === 50 && r >= 50) ||
+        (min === 45 && r >= 45 && r < 50) ||
+        (min === 40 && r >= 40 && r < 45) ||
+        (min === 0 && r < 40)
+      );
+      tr.classList.toggle("secili", uyuyor);
+    });
+
+    if (ek.satildi) {
+      elTakipNot.textContent = "✓ Bu evin satışı tamamlandı!";
+      elTakipDevam.hidden = true;
+    } else if (ek.asama < ADIM_SAYISI) {
+      elTakipNot.textContent = ek.asama === 0
+        ? "Tırpan Kuralı: 2 bahçe × 30 sn — Ortalama %55 üstü → +11 Randıman, altı → +7 Randıman"
+        : "Sıradaki basamak: " + (ek.asama + 1) + ". " + ASAMALAR[ek.asama].ad;
+      elTakipDevam.textContent = (ek.asama + 1) + ". Basamağı Başlat: " + ASAMALAR[ek.asama].ad;
+      elTakipDevam.hidden = false;
+    } else if (fiyat > 0) {
+      elTakipNot.textContent = "5 basamak tamamlandı! " + r + " randıman ile " + kg + " kg × " + fiyat + " ₺ = " + tl.toLocaleString("tr-TR") + " ₺";
+      elTakipDevam.textContent = "💰 Satış Yap (" + tl.toLocaleString("tr-TR") + " ₺)";
+      elTakipDevam.hidden = false;
+    } else {
+      elTakipNot.textContent = "Randıman " + r + " (40'ın altı) — Tüccar: \"Bu fındık alınmaz!\"";
+      elTakipDevam.textContent = "Satışı Kapat (0 ₺)";
+      elTakipDevam.hidden = false;
+    }
+
+    elTakip.hidden = false;
     hudGuncelle();
   }
 
@@ -435,11 +553,12 @@
     sesDugmeGuncelle();
   }
   const tirpan = window.DuayeriTirpan("tirpan-", {
-    bitti() {
+    bitti(sonuc) {
       sesiYenile();
-      adimIlerlet();
-      gorevBaslat(aktifEv);
-      if (ekran === "gorev") sahne.focus({ preventScroll: true });
+      const oran = sonuc && typeof sonuc.oran === "number" ? sonuc.oran : 55;
+      const r = sonuc && typeof sonuc.randiman === "number" ? sonuc.randiman : (oran >= 55 ? 11 : 7);
+      adimIlerlet(oran, r);
+      takipPaneliAc(aktifEv);
     },
     vazgec() {
       sesiYenile();
@@ -454,6 +573,7 @@
     gorev = null;
     gecisKalan = 0;
     elEylem.hidden = true;
+    elTakip.hidden = true;
     hudGuncelle();
 
     kaydet();
@@ -542,8 +662,8 @@
     if (gecisKalan > 0) {
       gecisKalan -= dt;
       if (gecisKalan <= 0) {
-        if (kayit.evler[aktifEv].asama >= ADIM_SAYISI) haritayaDon();
-        else gorevBaslat(aktifEv);
+        if (siradakiBahce(kayit.evler[aktifEv]) === 1) gorevBaslat(aktifEv);
+        else takipPaneliAc(aktifEv);
       }
       return;
     }
@@ -571,6 +691,7 @@
           if (gorev.toplanan >= gorev.hedef) { asamaTamamla(); return; }
         } else if (f.y > 1.02) {
           gorev.dusen.splice(i, 1);
+          gorev.kacirilan = (gorev.kacirilan || 0) + 1;
         }
       }
     } else if (gorev.tip === 2 || gorev.tip === 4) {
@@ -635,6 +756,7 @@
             ses.tik();
             parcacik(o.x * W, H * 0.84, "#D4954E", 4);
           } else {
+            gorev.kacan = (gorev.kacan || 0) + 1;
             ses.uyari();
             yazi(o.x * W, H * 0.78, "Çöp kaçtı!", "#A32A1C");
           }
@@ -756,7 +878,7 @@
     // 3 Parsel ve 3 Ev
     for (const ev of EV_TANIMLARI) {
       const durum = kayit.evler[ev.id];
-      const bitti = durum.asama >= ADIM_SAYISI;
+      const bitti = !!durum.satildi;
       const secili = hoverEv === ev.id;
       const siradaki = ADIMLAR[durum.asama];
 
@@ -769,7 +891,7 @@
           else ctx.lineTo(px * W, py * H);
         });
         ctx.closePath();
-        ctx.fillStyle = bitti ? "rgba(242, 193, 46, 0.22)" : (isBitti(durum, 0, b) ? "rgba(190, 214, 124, 0.42)" : "rgba(180, 205, 140, 0.12)");
+        ctx.fillStyle = bitti ? "rgba(242, 193, 46, 0.22)" : (isBitti(durum, 0) ? "rgba(190, 214, 124, 0.42)" : "rgba(180, 205, 140, 0.12)");
         ctx.fill();
         if (secili) {
           ctx.fillStyle = "rgba(255, 251, 239, 0.14)";
@@ -827,15 +949,18 @@
       }
 
       // Ev bilgi etiketi
-      const etiket = bitti ? "✓ Bitti, " + saatYaz(durum.sure) : adimYaz(ev.id, durum.asama) + " →";
+      const etiket = bitti ? "✓ Satıldı (" + durum.randiman + " R)" : (durum.asama >= ADIM_SAYISI ? "Satışa Hazır →" : adimYaz(ev.id, durum.asama) + " →");
       ctx.save();
-      const bx = Math.max(ex, 98);
+      // Dar ekranda etiketler iki kenara yaslanır, üst üste binmez
+      const dar = W < 480;
+      const yari = dar ? 86 : 92;
+      const bx = dar ? (ev.cx > 0.5 ? W - yari - 6 : yari + 6) : ex;
       const by = ey + 52;
       ctx.fillStyle = bitti ? "#2B6B2E" : (secili ? "#FFFBEF" : "rgba(255, 251, 239, 0.94)");
       ctx.strokeStyle = bitti ? "#F2C12E" : "#693F18";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(bx - 92, by - 22, 184, 46, 12);
+      ctx.roundRect(bx - yari, by - 22, yari * 2, 46, 12);
       ctx.fill();
       ctx.stroke();
 
@@ -852,8 +977,8 @@
       // Bahçe adları
       ev.alanlar.forEach((pts, b) => {
         const ys = pts.map((p) => p[1] * H);
-        const ust = Math.max(Math.min(...ys), ustPay - 4), alt = Math.max(...ys);
-        const sira = !bitti && siradaki.bahce === b;
+        const ust = Math.max(Math.min(...ys), ustPay - 14), alt = Math.max(...ys);
+        const sira = durum.asama === 0 || siradakiBahce(durum) === b;
         const ad = (bitti ? "✓ " : "") + ev.bahceler[b];
         ctx.font = "800 13px Inter, sans-serif";
         ctx.textAlign = "center";
@@ -1251,7 +1376,7 @@
       for (const evT of EV_TANIMLARI) {
         if (poligonIci(p.x, p.y, evT.parsel)) {
           ses.tik();
-          gorevBaslat(evT.id);
+          takipPaneliAc(evT.id);
           return;
         }
       }
@@ -1342,6 +1467,7 @@
     aktifEv = -1;
     gorev = null;
     elEylem.hidden = true;
+    elTakip.hidden = true;
     sahne.classList.remove("oynaniyor");
     tamEkranAyarla(false);
     elSonuc.hidden = true;
@@ -1354,6 +1480,30 @@
     kaydet();
     haritayiAc();
   }
+
+  elTakipDevam.addEventListener("click", () => {
+    if (aktifEv < 0) return;
+    const ek = kayit.evler[aktifEv];
+    const ev = EV_TANIMLARI[aktifEv];
+    if (ek.asama < ADIM_SAYISI) {
+      elTakip.hidden = true;
+      gorevBaslat(aktifEv);
+    } else if (!ek.satildi) {
+      const fiyat = satisFiyati(ek.randiman || 0);
+      const tl = fiyat > 0 ? ev.hedefKg * fiyat : 0;
+      ek.satildi = true;
+      if (tl > 0) {
+        kayit.para += tl;
+        kayit.satilanKg += ev.hedefKg;
+        ses.para();
+      } else {
+        ses.uyari();
+      }
+      kaydet();
+      haritayaDon();
+    }
+  });
+  elTakipHarita.addEventListener("click", haritayaDon);
 
   elEylemBtn.addEventListener("click", eylemTetikle);
   elHarita.addEventListener("click", haritayaDon);

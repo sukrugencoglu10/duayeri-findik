@@ -72,9 +72,10 @@
           <canvas id="oyunCanvas" role="img" aria-label="Kuş bakışı fındık bahçesi: otlar, fındık ocakları ve motorlu tırpan kullanan kişi"></canvas>
 
           <div class="oyun-ust">
-            <div class="oyun-pul"><b id="oyunSkor">0</b> m²</div>
-            <div class="oyun-pul oyun-pul--sure"><b id="oyunSure">50</b> sn benzin</div>
+            <div class="oyun-pul">Bahçe <b id="oyunSkor">1/2</b></div>
+            <div class="oyun-pul oyun-pul--sure"><b id="oyunSure">30</b> sn</div>
             <div class="oyun-pul oyun-pul--oran">%<b id="oyunOran">0</b></div>
+            <div class="oyun-pul">Randıman <b id="oyunRandiman">55</b></div>
             <div class="oyun-dugmeler">
               <button type="button" class="oyun-ikon" id="oyunSes" aria-label="Sesi kapat" aria-pressed="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -93,12 +94,12 @@
           <!-- Giriş ekranı -->
           <div class="oyun-ekran" id="oyunGiris">
             <div class="oyun-kart">
-              <h2>Benzin bitmeden biç!</h2>
-              <p><span class="oyun-fareli">Fareyi takip eder, ok tuşlarıyla da yürür.</span><span class="oyun-dokunmatik">Parmağını basılı tutup gideceğin yöne sürükle.</span> Bahçeyi bitirince 20 saniyelik benzin kazanırsın.</p>
+              <h2>30'ar saniyede 2 bahçeyi biç!</h2>
+              <p><span class="oyun-fareli">Fareyi takip eder, ok tuşlarıyla da yürür.</span><span class="oyun-dokunmatik">Parmağını basılı tutup gideceğin yöne sürükle.</span> Bahçe <strong>%75</strong> altında kalırsa veya fidan kesersen <strong>randıman (max 55)</strong> düşer; her 5 puan kayıp kg fiyatından <strong>−20 ₺</strong> düşürür!</p>
               <ul class="oyun-aciklama">
-                <li><canvas data-resim="ot" aria-hidden="true"></canvas><span>Ot</span><b>+1 m²</b></li>
-                <li><canvas data-resim="bidon" aria-hidden="true"></canvas><span>Benzin</span><b>+8 sn</b></li>
-                <li class="eksi"><canvas data-resim="fidan" aria-hidden="true"></canvas><span>Fidan</span><b>−5 sn</b></li>
+                <li><canvas data-resim="ot" aria-hidden="true"></canvas><span>2 Bahçe</span><b>30'ar sn</b></li>
+                <li><canvas data-resim="bidon" aria-hidden="true"></canvas><span>Benzin</span><b>+5 sn</b></li>
+                <li class="eksi"><canvas data-resim="fidan" aria-hidden="true"></canvas><span>Fidan</span><b>−3 Randıman</b></li>
                 <li class="eksi"><canvas data-resim="tas" aria-hidden="true"></canvas><span>Taş</span><b>Motor durur</b></li>
               </ul>
               <div class="oyun-butonlar">
@@ -126,12 +127,12 @@
             <div class="oyun-kart">
               <h2 id="sonucUnvan" tabindex="-1">Tırpan Ustası</h2>
               <p id="sonucNot"></p>
-              <div class="sonuc-skor"><span id="sonucSkor">0</span> <small>m²</small></div>
+              <div class="sonuc-skor"><span id="sonucSkor">0</span> <small>₺</small></div>
               <span class="sonuc-yeni" id="sonucYeniRekor" hidden>Yeni rekor!</span>
               <dl class="sonuc-liste">
-                <div><dt>Biten bahçe</dt><dd id="sonucBahce">0</dd></div>
-                <div><dt>Kesilen fidan</dt><dd id="sonucFidan">0</dd></div>
-                <div><dt>Rekorun</dt><dd id="sonucRekor">0</dd></div>
+                <div><dt>Zaman</dt><dd id="sonucZaman">0 sn</dd></div>
+                <div><dt>Randıman</dt><dd id="sonucRandiman">55 / 55</dd></div>
+                <div><dt>Kilo</dt><dd id="sonucKilo">0 kg</dd></div>
               </dl>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="oyunTekrar">Tekrar Oyna</button>
@@ -223,7 +224,7 @@
   <script src="js/tracking.min.js" defer></script>
   <script src="js/main.min.js" defer></script>
   <script src="js/asistan.min.js" defer></script>
-  <script src="js/tirpan.min.js?v=2" defer></script>
+  <script src="js/tirpan.min.js?v=3" defer></script>
 </body>
 </html>
 
