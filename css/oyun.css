@@ -26,6 +26,26 @@
 .oyun-sahne canvas#oyunCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .oyun-sahne.oynaniyor #oyunCanvas { touch-action: none; cursor: none; }
 .oyun-sahne--tirpan.oynaniyor #oyunCanvas { cursor: crosshair; }
+.oyun-sahne--patoz.oynaniyor #oyunCanvas { cursor: pointer; }
+.oyun-sahne--budama.oynaniyor #oyunCanvas { cursor: crosshair; }
+.oyun-sahne--2048.oynaniyor #oyunCanvas { cursor: grab; }
+.oyun-sahne--2048.oynaniyor #oyunCanvas:active { cursor: grabbing; }
+.oyun-sahne--hafiza.oynaniyor #oyunCanvas { cursor: pointer; }
+.oyun-seviye { display: flex; justify-content: center; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+.oyun-seviye button {
+  padding: 0.45rem 1rem;
+  border: 2px solid #D5C39E;
+  border-radius: var(--radius-pill);
+  background: #FFFBEF;
+  color: var(--text-dark);
+  font: 700 0.95rem var(--font-body);
+  cursor: pointer;
+}
+.oyun-seviye button.secili {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--white);
+}
 .oyun-sahne [hidden] { display: none !important; }
 
 /* ---------- Üst göstergeler ---------- */
@@ -188,6 +208,13 @@
   .oyun-dugmeler { gap: 0.4rem; }
   .oyun-ikon { width: 44px; height: 44px; }
   .oyun-ikon svg { width: 21px; height: 21px; }
+  /* Üst satırda 3-4 düğmesi olan oyunlar: göstergeler daralır, düğmeler ekrandan taşmaz */
+  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-ust { gap: 0.3rem; }
+  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-dugmeler { flex-shrink: 0; gap: 0.3rem; }
+  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-ikon { width: 40px; height: 40px; }
+  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-pul { flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 40px; padding: 0.2rem 0.7rem; border-radius: 14px; font-size: 0.7rem; line-height: 1.1; }
+  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-pul b { min-width: 0; font-size: 1.1rem; line-height: 1.1; }
+  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-carpan { position: absolute; top: 100%; left: 0.75rem; min-height: 0; font-size: 1.1rem; }
   .oyun-ekran { padding: 0.85rem; }
   .oyun-kart { max-width: 400px; padding: 1.35rem 1.1rem; }
   .oyun-kart h2 { font-size: 1.5rem; }
