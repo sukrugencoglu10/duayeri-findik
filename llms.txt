@@ -17,10 +17,10 @@
 - **Koordinatlar:** 40.9850, 37.4850
 - **Yol Tarifi:** https://www.google.com/maps/dir/?api=1&destination=Duayeri,Fatsa,Ordu
 - **Sayfalar:**
-  - Ana Sayfa: https://duayerifindik.com/index.html
-  - Ürünler: https://duayerifindik.com/urunler.html
-  - Sipariş Formu: https://duayerifindik.com/siparis.html
-  - Fındık Serüvenimiz: https://duayerifindik.com/hakkimizda.html
-  - Kargo Takip: https://duayerifindik.com/kargo-takip.html
-  - İletişim & Harita: https://duayerifindik.com/iletisim.html
+  - Ana Sayfa: https://duayeri-findik.vercel.app/index.html
+  - Ürünler: https://duayeri-findik.vercel.app/urunler.html
+  - Sipariş Formu: https://duayeri-findik.vercel.app/siparis.html
+  - Fındık Serüvenimiz: https://duayeri-findik.vercel.app/hakkimizda.html
+  - Kargo Takip: https://duayeri-findik.vercel.app/kargo-takip.html
+  - İletişim & Harita: https://duayeri-findik.vercel.app/iletisim.html
 

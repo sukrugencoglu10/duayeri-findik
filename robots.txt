@@ -15,5 +15,5 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
-Sitemap: https://duayerifindik.com/sitemap.xml
+Sitemap: https://duayeri-findik.vercel.app/sitemap.xml
 
