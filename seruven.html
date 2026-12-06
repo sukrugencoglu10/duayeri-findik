@@ -223,6 +223,46 @@
             </div>
           </div>
         </div>
+
+        <!-- Patoz aşaması: patoz.html'deki traktörlü hortumlu patoz oyununun aynısı -->
+        <div class="oyun-sahne oyun-sahne--patoz" id="patoz-oyunSahne" tabindex="-1" role="group" aria-label="Patoz aşaması" hidden>
+          <canvas id="patoz-oyunCanvas" role="img" aria-label="Traktöre bağlı kırmızı fındık patozu, esnek hortumla harmandan çekilen fındıklar ve dolan çuvallar"></canvas>
+
+          <div class="oyun-ust">
+            <div class="oyun-pul seruven-sure"><b id="patozSezonSure">00:00</b></div>
+            <div class="oyun-pul"><b id="patoz-oyunSkor">0</b> kg</div>
+            <div class="oyun-pul oyun-pul--sure"><b id="patoz-oyunSure">35</b> sn</div>
+            <div class="oyun-pul">Randıman %<b id="patoz-oyunRandiman">55</b></div>
+            <div class="oyun-pul oyun-carpan" id="patoz-oyunCarpan">×1</div>
+            <div class="oyun-dugmeler">
+              <button type="button" class="oyun-ikon" id="patoz-oyunSes" aria-label="Sesi kapat" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"></path>
+                  <path class="ses-dalga" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"></path>
+                  <path class="ses-carpi" d="M16 9.5l5 5M21 9.5l-5 5"></path>
+                </svg>
+              </button>
+              <button type="button" class="oyun-ikon" id="patoz-oyunDuraklat" aria-label="Oyunu duraklat">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.2"></rect><rect x="13.8" y="5" width="4.2" height="14" rx="1.2"></rect></svg>
+              </button>
+              <button type="button" class="oyun-ikon" id="patoz-oyunKapat" aria-label="Köy haritasına dön" title="Köy Haritasına Dön">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div class="oyun-sure-cubugu" aria-hidden="true"><i id="patoz-oyunCubuk"></i></div>
+
+          <div class="oyun-ekran" id="patoz-oyunDurdu" hidden>
+            <div class="oyun-kart">
+              <h2>Mola verdin</h2>
+              <p>Patoz rölantide, sezon süresi de durdu.</p>
+              <div class="oyun-butonlar">
+                <button type="button" class="btn btn-primary" id="patoz-oyunDevam">Devam Et</button>
+                <button type="button" class="btn btn-light" id="patoz-oyunCik">Köy Haritasına Dön</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       <p class="oyun-alt">Ordu Fatsa Duayeri Köyü'nde fındık serüveni tırpanla başlar; hasat, harmanda kurutma, yağmurda muşamba telaşı, patoz ve ikinci kurutmayla satışa hazır olur.</p>
@@ -299,7 +339,8 @@
   <script src="js/tracking.min.js" defer></script>
   <script src="js/main.min.js" defer></script>
   <script src="js/asistan.min.js" defer></script>
-  <script src="js/tirpan.min.js?v=3" defer></script>
-  <script src="js/seruven.min.js?v=2" defer></script>
+  <script src="js/tirpan.min.js?v=4" defer></script>
+  <script src="js/patoz.min.js?v=2" defer></script>
+  <script src="js/seruven.min.js?v=3" defer></script>
 </body>
 </html>

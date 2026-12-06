@@ -222,6 +222,7 @@
   const elAd = $("yarisAd");
   const elSure = $("oyunSure");
   const elTirpanSure = $("tirpanSezonSure");
+  const elPatozSure = $("patozSezonSure");
   const elUst = sahne.querySelector(".oyun-ust");
   const elTekrar = $("oyunTekrar");
   const elSonucKapat = $("sonucKapat");
@@ -295,11 +296,14 @@
     yazilanSure = s;
     elSure.textContent = s;
     elTirpanSure.textContent = s;
+    if (elPatozSure) elPatozSure.textContent = s;
   }
 
   // Saat yalnızca oynarken işler; mola, sekme değiştirme ve oyundan çıkma süreden yemez
   function saatIsle(gecen) {
-    const oynaniyor = ekran === "harita" || ekran === "gorev" || (ekran === "tirpan" && !tirpan.duruyorMu());
+    const oynaniyor = ekran === "harita" || ekran === "gorev" ||
+      (ekran === "tirpan" && !tirpan.duruyorMu()) ||
+      (ekran === "patoz" && patoz && !patoz.duruyorMu());
     if (!oynaniyor || gecen > 0.25 || hepsiBitti()) return;
     kayit.sure += gecen;
     if (aktifEv >= 0) kayit.evler[aktifEv].sure += gecen;
@@ -377,7 +381,13 @@
       elEylem.hidden = false;
       eylemButonuGuncelle();
     } else if (asama === 3) {
-      // 4. Patoz: 8 çöpü ayıkla (kaçan çöpler oranı etkiler)
+      // 4. Patoz: traktörlü hortumlu patoz oyununun kendisi, kendi sahnesinde açılır
+      if (patoz) {
+        ekran = "patoz";
+        gorev = null;
+        patoz.basla();
+        return;
+      }
       gorev = { tip: 3, ogeler: [], uret: 0.2, ayiklanan: 0, kacan: 0, hedef: 8 };
     } else if (asama === 5) {
       // 6. Çuvallama & Satış
@@ -566,6 +576,22 @@
       sahne.focus({ preventScroll: true });
     },
   });
+
+  // ---------- Patoz aşaması (patoz.js) ----------
+  const patoz = window.DuayeriPatoz ? window.DuayeriPatoz("patoz-", {
+    bitti(sonuc) {
+      sesiYenile();
+      const oran = sonuc && typeof sonuc.oran === "number" ? sonuc.oran : 50;
+      const r = sonuc && typeof sonuc.randiman === "number" ? sonuc.randiman : (oran >= 50 ? 11 : 7);
+      adimIlerlet(oran, r);
+      takipPaneliAc(aktifEv);
+    },
+    vazgec() {
+      sesiYenile();
+      haritayaDon();
+      sahne.focus({ preventScroll: true });
+    },
+  }) : null;
 
   function haritayaDon() {
     ekran = "harita";
@@ -1345,7 +1371,7 @@
     sonKare = simdi;
     saatIsle(gecen);
     guncelle(Math.min(0.05, gecen));
-    if (ekran !== "tirpan") ciz();
+    if (ekran !== "tirpan" && ekran !== "patoz") ciz();
     requestAnimationFrame(dongu);
   }
 

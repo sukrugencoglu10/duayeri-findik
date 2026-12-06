@@ -4,20 +4,21 @@
    çekme ve deneleri çuvallara aktarma oyunu.
    Yayında patoz.min.js kullanılır: bu dosyayı değiştirince onu da güncelleyin.
    ========================================================================== */
-(() => {
+window.DuayeriPatoz = (onek, gomulu) => {
   "use strict";
 
-  const $ = (id) => document.getElementById(id);
+  const on = onek || "";
+  const $ = (id) => document.getElementById(on + id);
   const sahne = $("oyunSahne");
-  if (!sahne) return;
+  if (!sahne) return null;
   const canvas = $("oyunCanvas");
   const ctx = canvas.getContext("2d");
 
   // ---------- Ayarlar ----------
-  const SURE = 60;
+  const SURE = gomulu ? 35 : 60;
   const CUVAL_KAPASITE = 60; // Her çuvalda en fazla 60 kg dene birikir, sonra sağa istiflenir
   const BASLANGIC_RANDIMAN = 55;
-  const HIZ_DALGALARI = [40, 20];
+  const HIZ_DALGALARI = gomulu ? [20, 10] : [40, 20];
   const DALGA_SURESI = 4.5;
   const UNVANLAR = [
     [360, "Harman Ağası", "1 dakikada çuvalları dağ gibi istifledin!"],
@@ -245,6 +246,7 @@
     return Number.isFinite(n) && n > 0 ? n : 0;
   }
   function girisRekorGoster() {
+    if (!elGirisRekor) return;
     const r = rekorOku();
     if (r > 0) {
       elGirisRekor.textContent = "En yüksek hasadın: " + r + " kg";
@@ -261,8 +263,8 @@
 
   function olculendir() {
     const rect = sahne.getBoundingClientRect();
-    W = Math.max(300, Math.round(rect.width));
-    H = Math.max(300, Math.round(rect.height));
+    W = Math.max(300, Math.round(sahne.clientWidth || rect.width));
+    H = Math.max(300, Math.round(sahne.clientHeight || rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -279,6 +281,7 @@
   let kalan = SURE;
   let seri = 0;
   let cekilen = 0;
+  let hatalar = 0;
   let dolanCuval = 0;
   let cuvalIci = 0; // Mevcut çuvaldaki kg (max 60 kg)
   let tikanma = 0;
@@ -286,6 +289,7 @@
   let tetiklenenDalgalar = new Set();
   let zaman = 0;
   let sonKare = 0;
+  let donguId = 0;
 
   // Hortum ucu konumu
   let hortum = { x: 480, y: 380, hedefX: 480, hedefY: 380 };
@@ -478,6 +482,7 @@
             }
           } else {
             // Taş veya kuru dal: hem kg düşer hem fındık randımanı düşer!
+            hatalar++;
             seri = 0;
             tikanma = 0.65;
             const kgCeza = o.tur === "tas" ? 6 : 4;
@@ -926,7 +931,20 @@
     sonKare = simdi;
     guncelle(dt);
     ciz();
-    requestAnimationFrame(dongu);
+    const surer = !gomulu || durum === "oynuyor" || durum === "durdu";
+    donguId = surer ? requestAnimationFrame(dongu) : 0;
+  }
+
+  function donguBaslat() {
+    if (donguId) return;
+    sonKare = performance.now();
+    donguId = requestAnimationFrame(dongu);
+  }
+
+  function donguDurdur() {
+    if (!donguId) return;
+    cancelAnimationFrame(donguId);
+    donguId = 0;
   }
 
   // ---------- Ekran geçişleri ----------
@@ -937,12 +955,14 @@
 
   function baslat() {
     sesHazirla();
+    if (gomulu) sahne.hidden = false;
     durum = "oynuyor";
     skor = 0;
     randiman = BASLANGIC_RANDIMAN;
     kalan = SURE;
     seri = 0;
     cekilen = 0;
+    hatalar = 0;
     dolanCuval = 0;
     cuvalIci = 0;
     tikanma = 0;
@@ -954,46 +974,70 @@
     parcaciklar = [];
     yazilar = [];
 
-    elGiris.hidden = true;
-    elDurdu.hidden = true;
-    elSonuc.hidden = true;
+    if (elGiris) elGiris.hidden = true;
+    if (elDurdu) elDurdu.hidden = true;
+    if (elSonuc) elSonuc.hidden = true;
     sahne.classList.add("oynaniyor");
-    tamEkranAyarla(true);
+    if (!gomulu) tamEkranAyarla(true);
+    else olculendir();
 
     hortum.x = hortum.hedefX = W * 0.5;
     hortum.y = hortum.hedefY = harmanY + (H - harmanY) * 0.5;
     harmanDoldur(20);
     hudGuncelle();
     sahne.focus({ preventScroll: true });
+    donguBaslat();
     olay("patoz_basla");
+  }
+
+  function kapat() {
+    durum = "giris";
+    donguDurdur();
+    sahne.classList.remove("oynaniyor", "son-saniyeler");
+    if (elDurdu) elDurdu.hidden = true;
+    sahne.hidden = true;
   }
 
   function duraklat() {
     if (durum !== "oynuyor") return;
     durum = "durdu";
-    elDurdu.hidden = false;
-    elDevam.focus({ preventScroll: true });
+    if (elDurdu) elDurdu.hidden = false;
+    if (elDevam) elDevam.focus({ preventScroll: true });
   }
 
   function devamEt() {
     if (durum !== "durdu") return;
     durum = "oynuyor";
-    elDurdu.hidden = true;
+    if (elDurdu) elDurdu.hidden = true;
     sonKare = performance.now();
     sahne.focus({ preventScroll: true });
   }
 
   function cikis() {
+    if (gomulu) {
+      kapat();
+      gomulu.vazgec();
+      return;
+    }
     durum = "giris";
     sahne.classList.remove("oynaniyor", "son-saniyeler");
     tamEkranAyarla(false);
-    elDurdu.hidden = true;
-    elSonuc.hidden = true;
-    elGiris.hidden = false;
+    if (elDurdu) elDurdu.hidden = true;
+    if (elSonuc) elSonuc.hidden = true;
+    if (elGiris) elGiris.hidden = false;
     girisRekorGoster();
   }
 
   function oyunuBitir() {
+    if (gomulu) {
+      const oran = sinirla(Math.round((cekilen / Math.max(1, cekilen + hatalar * 2)) * 100), 0, 100);
+      const kazanilanR = oran >= 50 && skor >= 45 ? 11 : 7;
+      const sonuc = { kg: skor, dolanCuval, randiman: kazanilanR, oran: skor < 45 ? Math.min(45, oran) : oran };
+      sesler.bitis();
+      kapat();
+      setTimeout(() => gomulu.bitti(sonuc), 0);
+      return;
+    }
     durum = "sonuc";
     sahne.classList.remove("oynaniyor", "son-saniyeler");
     tamEkranAyarla(false);
@@ -1046,7 +1090,7 @@
       else if (ev.key === "ArrowUp" || ev.key === "w" || ev.key === "W") { ev.preventDefault(); tuslar.yukari = true; }
       else if (ev.key === "ArrowDown" || ev.key === "s" || ev.key === "S") { ev.preventDefault(); tuslar.asagi = true; }
       else if (ev.key === "Escape" || ev.key === "p" || ev.key === "P") { ev.preventDefault(); duraklat(); }
-      else if (ev.key === "m" || ev.key === "M") { elSes.click(); }
+      else if (ev.key === "m" || ev.key === "M") { if (elSes) elSes.click(); }
     } else if (durum === "durdu" && (ev.key === "Escape" || ev.key === "p" || ev.key === "P")) {
       ev.preventDefault();
       devamEt();
@@ -1064,23 +1108,23 @@
     if (document.hidden && durum === "oynuyor") duraklat();
   });
 
-  elSes.addEventListener("click", () => {
+  if (elSes) elSes.addEventListener("click", () => {
     sesAcik = !sesAcik;
     yaz(SES_ANAHTARI, sesAcik ? "1" : "0");
     sesDugmeGuncelle();
     if (sesAcik) sesHazirla();
   });
 
-  elDuraklat.addEventListener("click", duraklat);
+  if (elDuraklat) elDuraklat.addEventListener("click", duraklat);
   const elUstCik = $("oyunKapat");
   if (elUstCik) elUstCik.addEventListener("click", cikis);
-  elBasla.addEventListener("click", baslat);
-  elDevam.addEventListener("click", devamEt);
-  elCik.addEventListener("click", cikis);
-  elTekrar.addEventListener("click", baslat);
-  elKapat.addEventListener("click", cikis);
+  if (elBasla) elBasla.addEventListener("click", baslat);
+  if (elDevam) elDevam.addEventListener("click", devamEt);
+  if (elCik) elCik.addEventListener("click", cikis);
+  if (elTekrar) elTekrar.addEventListener("click", baslat);
+  if (elKapat) elKapat.addEventListener("click", cikis);
 
-  elPaylas.addEventListener("click", async () => {
+  if (elPaylas) elPaylas.addEventListener("click", async () => {
     const metin = "Duayeri Fındık Patoz oyununda 1 dakikada " + skor + " kg fındık çekip " + dolanCuval + " çuval (60 kg) istifledim! Randıman: %" + randiman;
     const url = "https://duayerifindik.com/patoz.html";
     olay("patoz_paylas", { skor, cekilen, dolanCuval });
@@ -1098,10 +1142,18 @@
     } catch (e) { /* pano kapalı */ }
   });
 
-  // Giriş arka planında harmanda örnek fındıklar görünsün
-  hortum.x = hortum.hedefX = W * 0.48;
-  hortum.y = hortum.hedefY = harmanY + 90;
-  harmanDoldur(14);
-  elBasla.disabled = false;
-  requestAnimationFrame(dongu);
-})();
+  if (!gomulu) {
+    hortum.x = hortum.hedefX = W * 0.48;
+    hortum.y = hortum.hedefY = harmanY + 90;
+    harmanDoldur(14);
+    if (elBasla) elBasla.disabled = false;
+    donguBaslat();
+  }
+
+  return { basla: baslat, kapat, duruyorMu: () => durum === "durdu" };
+};
+
+// Tek başına patoz.html sayfasında otomatik başlat
+if (document.getElementById("oyunSahne") && document.getElementById("oyunSahne").classList.contains("oyun-sahne--patoz")) {
+  window.DuayeriPatoz("", null);
+}
