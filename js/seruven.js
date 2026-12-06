@@ -1,6 +1,8 @@
 /* ==========================================================================
    DUAYERİ FINDIK — DUAYERİ HASAT SERÜVENİ (seruven.html)
-   3 evli köy haritası + 9 aşamalı gerçek Karadeniz fındık sezonu simülasyonu.
+   3 evli köy haritası, her evin 2 bahçesi ve 9 işlik gerçek Karadeniz fındık
+   sezonu. Sezon süreyle yarışılır: en kısa sürede bitiren kazanır.
+   Tırpan aşamasında tirpan.js'teki oyunun kendisi çalışır.
    Yayında seruven.min.js kullanılır: bu dosyayı değiştirince onu da güncelleyin.
    ========================================================================== */
 (() => {
@@ -12,7 +14,9 @@
   const canvas = $("oyunCanvas");
   const ctx = canvas.getContext("2d");
 
-  const KAYIT_ANAHTARI = "duayeri-seruven-v1";
+  const KAYIT_ANAHTARI = "duayeri-seruven-v2";
+  const YARIS_ANAHTARI = "duayeri-seruven-yaris";
+  const AD_ANAHTARI = "duayeri-seruven-ad";
   const SES_ANAHTARI = "duayeri-oyun-ses";
   const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tamEkranMi = window.matchMedia("(max-width: 768px), (max-height: 520px)");
@@ -23,62 +27,95 @@
   const rast = (a, b) => a + Math.random() * (b - a);
   const sinirla = (v, a, b) => Math.max(a, Math.min(b, v));
 
-  // ---------- 9 Aşama Tanımı ----------
+  const saatYaz = (sn) => {
+    const t = Math.floor(sn);
+    return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+  };
+
+  // ---------- 9 İş Tanımı ----------
   const ASAMALAR = [
-    { ad: "Tırpanla Ot Biç",          kisa: "1/9 Tırpan" },
-    { ad: "Fındık Topla",             kisa: "2/9 Toplama" },
-    { ad: "Harmana Ser (Muşamba)",    kisa: "3/9 Harman Kurutma" },
-    { ad: "Patoz & Çuvallama",        kisa: "4/9 Patoz" },
-    { ad: "Dene Fındık Kurut",        kisa: "5/9 Dene Kurutma" },
-    { ad: "Çuvalla & Sat",            kisa: "6/9 Satış" },
-    { ad: "Işkın & Dal Kesme",        kisa: "7/9 Budama" },
-    { ad: "Odun Kes & Odunluğa Diz",  kisa: "8/9 Odunluk" },
-    { ad: "Gübre & İlaçlama",         kisa: "9/9 Gübreleme" },
+    { ad: "Tırpanla Ot Biç",          kisa: "Tırpan" },
+    { ad: "Fındık Topla",             kisa: "Toplama" },
+    { ad: "Harmana Ser (Muşamba)",    kisa: "Harman Kurutma" },
+    { ad: "Patoz & Çuvallama",        kisa: "Patoz" },
+    { ad: "Dene Fındık Kurut",        kisa: "Dene Kurutma" },
+    { ad: "Çuvalla & Sat",            kisa: "Satış" },
+    { ad: "Işkın & Dal Kesme",        kisa: "Budama" },
+    { ad: "Odun Kes & Odunluğa Diz",  kisa: "Odunluk" },
+    { ad: "Gübre & İlaçlama",         kisa: "Gübreleme" },
   ];
 
+  // Bahçe işleri iki bahçede ayrı ayrı, harman ve ev işleri bir kez yapılır (bahce: 0, 1 ya da yok)
+  const ADIMLAR = [];
+  ASAMALAR.forEach((_, is) => {
+    if ([0, 1, 6, 8].includes(is)) ADIMLAR.push({ is, bahce: 0 }, { is, bahce: 1 });
+    else ADIMLAR.push({ is, bahce: -1 });
+  });
+  const ADIM_SAYISI = ADIMLAR.length;
+  const isBitti = (evKayit, is, bahce) => evKayit.asama > ADIMLAR.findIndex((a) => a.is === is && a.bahce === bahce);
+  const adimYaz = (evId, no) => {
+    const a = ADIMLAR[no];
+    return (no + 1) + "/" + ADIM_SAYISI + " " + (a.bahce >= 0 ? EV_TANIMLARI[evId].bahceler[a.bahce] + " " : "") + ASAMALAR[a.is].kisa;
+  };
+
   // ---------- 3 Ev / Parsel (Sağ alttaki ev hariç!) ----------
+  // Parsel ayrac yüksekliğinde ikiye bölünür: evin olduğu taraf ilk bahçe (Havli), öbür taraf ikinci bahçe
   const EV_TANIMLARI = [
     {
       id: 0,
       ad: "Sinan'ın Evi",
-      bahce: "Batı Bahçesi",
+      bahceler: ["Havli", "Namazglebi"],
+      ayrac: 0.21,
       cesit: "Çakıldak Fındık",
       hedefKg: 320,
       fiyat: 155,
-      cx: 0.24, cy: 0.36,
+      cx: 0.20, cy: 0.34,
       cati: "#B84732", catiKoyu: "#7D2B1D", aci: -0.52,
-      parsel: [[0.02, 0.04], [0.47, 0.04], [0.44, 0.56], [0.02, 0.56]],
+      parsel: [[0.02, 0.04], [0.34, 0.04], [0.42, 0.56], [0.02, 0.56]],
     },
     {
       id: 1,
       ad: "Şükrü'nün Evi",
-      bahce: "Doğu Bahçesi",
+      bahceler: ["Havli", "Namazglebi"],
+      ayrac: 0.19,
       cesit: "Yağlı Fındık",
       hedefKg: 260,
       fiyat: 175,
-      cx: 0.65, cy: 0.30,
+      cx: 0.66, cy: 0.30,
       cati: "#8F4A36", catiKoyu: "#5E2E20", aci: 0.14,
-      parsel: [[0.51, 0.04], [0.98, 0.04], [0.98, 0.56], [0.48, 0.56]],
+      parsel: [[0.38, 0.04], [0.98, 0.04], [0.98, 0.56], [0.46, 0.56]],
     },
     {
       id: 2,
       ad: "Fatih'in Evi",
-      bahce: "Alt Bahçe",
+      bahceler: ["Havli", "Kırık"],
+      ayrac: 0.85,
       cesit: "Tombul Fındık",
       hedefKg: 290,
       fiyat: 165,
-      cx: 0.27, cy: 0.71,
+      cx: 0.25, cy: 0.71,
       cati: "#DFD5B8", catiKoyu: "#A69B7C", aci: 0.56,
       parsel: [[0.02, 0.59], [0.43, 0.59], [0.45, 0.96], [0.02, 0.96]],
     },
   ];
 
+  // Parseli (sol üst, sağ üst, sağ alt, sol alt) yatay çizgiden iki bahçeye ayır
+  EV_TANIMLARI.forEach((ev) => {
+    const [su, gu, ga, sa] = ev.parsel;
+    const kes = (a, b) => [a[0] + ((b[0] - a[0]) * (ev.ayrac - a[1])) / (b[1] - a[1]), ev.ayrac];
+    const sol = kes(su, sa), sag = kes(gu, ga);
+    const ust = [su, gu, sag, sol], alt = [sol, sag, ga, sa];
+    ev.alanlar = ev.cy > ev.ayrac ? [alt, ust] : [ust, alt];
+  });
+
   function yeniKayit() {
     return {
+      sure: 0,
+      bitti: false,
       para: 0,
       satilanKg: 0,
       odunIstif: 0,
-      evler: EV_TANIMLARI.map(() => ({ asama: 0, kalite: 100 })),
+      evler: EV_TANIMLARI.map(() => ({ asama: 0, kalite: 100, sure: 0 })),
     };
   }
 
@@ -93,6 +130,27 @@
   function kaydet() {
     yaz(KAYIT_ANAHTARI, JSON.stringify(kayit));
   }
+
+  // ---------- Süre yarışı ----------
+  const adTemizle = (ad) => String(ad || "").replace(/\s+/g, " ").trim().slice(0, 14);
+  const hepsiBitti = () => kayit.evler.every((e) => e.asama >= ADIM_SAYISI);
+
+  // Meydan okuma bağlantısı: seruven.html?rakip=Ad&sure=saniye
+  const rakip = (() => {
+    const p = new URLSearchParams(location.search);
+    const sure = Number(p.get("sure"));
+    return sure >= 60 && sure < 36000 ? { ad: adTemizle(p.get("rakip")) || "Rakibin", sure: Math.floor(sure), rakip: true } : null;
+  })();
+
+  function yarisOku() {
+    try {
+      const l = JSON.parse(oku(YARIS_ANAHTARI));
+      if (Array.isArray(l)) return l.filter((y) => y && y.sure > 0).map((y) => ({ ad: adTemizle(y.ad) || "Yarışçı", sure: y.sure }));
+    } catch (e) { /* boş liste */ }
+    return [];
+  }
+  // Bu cihazdaki süreler ve varsa meydan okuyan, hızlıdan yavaşa
+  const siralama = () => yarisOku().concat(rakip || []).sort((a, b) => a.sure - b.sure);
 
   // ---------- Web Audio ----------
   let sesAcik = oku(SES_ANAHTARI) !== "0";
@@ -146,6 +204,10 @@
   const elBasla = $("oyunBasla");
   const elSifirla = $("oyunSifirla");
   const elGirisDurum = $("girisDurum");
+  const elAd = $("yarisAd");
+  const elSure = $("oyunSure");
+  const elTirpanSure = $("tirpanSezonSure");
+  const elUst = sahne.querySelector(".oyun-ust");
   const elTekrar = $("oyunTekrar");
   const elSonucKapat = $("sonucKapat");
 
@@ -156,24 +218,27 @@
   sesDugmeGuncelle();
 
   function girisGuncelle() {
-    const biten = kayit.evler.filter((e) => e.asama >= 9).length;
-    const baslandi = kayit.evler.some((e) => e.asama > 0);
-    elSifirla.hidden = !baslandi;
-    if (baslandi) {
-      elGirisDurum.textContent = "Devam eden sezon: " + biten + "/3 ev tamamlandı • " + kayit.para.toLocaleString("tr-TR") + " ₺";
-      elGirisDurum.hidden = false;
-      elBasla.textContent = "Köy Haritasına Devam Et";
-    } else {
-      elGirisDurum.hidden = true;
-      elBasla.textContent = "Köy Haritasını Aç";
-    }
+    const biten = kayit.evler.filter((e) => e.asama >= ADIM_SAYISI).length;
+    const suruyor = kayit.sure > 0 && !kayit.bitti;
+    elSifirla.hidden = !suruyor;
+    elBasla.textContent = suruyor ? "Sezona Devam Et" : "Yarışa Başla";
+    elGirisDurum.hidden = !suruyor;
+    elGirisDurum.textContent = "Süren sezon: " + saatYaz(kayit.sure) + ", " + biten + "/3 ev bitti";
+
+    const enIyi = yarisOku().sort((a, b) => a.sure - b.sure)[0];
+    const elRekor = $("girisRekor");
+    elRekor.hidden = !rakip && !enIyi;
+    elRekor.textContent = rakip ? rakip.ad + " sezonu " + saatYaz(rakip.sure) + " sürede bitirdi. Geçebilir misin?"
+      : enIyi ? "En iyi süre: " + saatYaz(enIyi.sure) + " (" + enIyi.ad + ")" : "";
   }
+  elAd.value = adTemizle(oku(AD_ANAHTARI));
   girisGuncelle();
 
   // ---------- Boyutlandırma ----------
   let W = 960;
   let H = 540;
   let dpr = 1;
+  let ustPay = 76; // Üst göstergelerin altında kalan ilk boş satır
   function olculendir() {
     const rect = sahne.getBoundingClientRect();
     W = Math.max(300, Math.round(rect.width));
@@ -182,12 +247,13 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ustPay = Math.max(60, elUst.getBoundingClientRect().bottom - rect.top) + 8;
   }
   olculendir();
   window.addEventListener("resize", olculendir);
 
   // ---------- Oyun Durumu ----------
-  let ekran = "giris"; // giris | harita | gorev | sonuc
+  let ekran = "giris"; // giris | harita | gorev | tirpan | sonuc
   let aktifEv = -1;
   let hoverEv = -1;
   let gorev = null;
@@ -207,18 +273,38 @@
     agaclar.push({ x: ax, y: ay, r: 14 + (i % 4) * 5, ton: i % 3 });
   }
 
+  let yazilanSure = "";
+  function sureGoster() {
+    const s = saatYaz(kayit.sure);
+    if (s === yazilanSure) return;
+    yazilanSure = s;
+    elSure.textContent = s;
+    elTirpanSure.textContent = s;
+  }
+
+  // Saat yalnızca oynarken işler; mola, sekme değiştirme ve oyundan çıkma süreden yemez
+  function saatIsle(gecen) {
+    const oynaniyor = ekran === "harita" || ekran === "gorev" || (ekran === "tirpan" && !tirpan.duruyorMu());
+    if (!oynaniyor || gecen > 1 || hepsiBitti()) return;
+    kayit.sure += gecen;
+    if (aktifEv >= 0) kayit.evler[aktifEv].sure += gecen;
+    sureGoster();
+  }
+
   function hudGuncelle() {
+    sureGoster();
     elPara.textContent = kayit.para.toLocaleString("tr-TR");
     elHarita.hidden = ekran !== "gorev";
     if (ekran === "harita") {
-      const biten = kayit.evler.filter((e) => e.asama >= 9).length;
+      const biten = kayit.evler.filter((e) => e.asama >= ADIM_SAYISI).length;
       elBilgi.textContent = "Köy Haritası (" + biten + "/3 Ev)";
       elEylem.hidden = true;
     } else if (ekran === "gorev" && aktifEv >= 0) {
       const ev = EV_TANIMLARI[aktifEv];
       const a = kayit.evler[aktifEv].asama;
-      elBilgi.textContent = ev.ad + " • " + (ASAMALAR[a] ? ASAMALAR[a].kisa : "Bitti");
+      elBilgi.textContent = ev.ad + " • " + (a < ADIM_SAYISI ? adimYaz(aktifEv, a) : "Bitti");
     }
+    olculendir();
   }
 
   function parcacik(x, y, renk, adet) {
@@ -236,9 +322,10 @@
 
   // ---------- Görev Başlatıcı (9 Aşama) ----------
   function gorevBaslat(evId) {
+    const adim = ADIMLAR[kayit.evler[evId].asama];
+    if (!adim) return;
     aktifEv = evId;
-    const asama = kayit.evler[evId].asama;
-    if (asama >= 9) return;
+    const asama = adim.is;
     ekran = "gorev";
     gecisKalan = 0;
     parcaciklar = [];
@@ -247,13 +334,13 @@
     elEylemBtn.className = "";
 
     if (asama === 0) {
-      // 1. Tırpan: 22 ot kümesini biç
-      const otlar = [];
-      for (let i = 0; i < 22; i++) {
-        otlar.push({ x: rast(0.14, 0.86), y: rast(0.24, 0.84), kesildi: false });
-      }
-      gorev = { tip: 0, otlar, kesilen: 0, toplam: otlar.length, aci: 0 };
-    } else if (asama === 1) {
+      // 1. Tırpan: motorlu tırpan oyununun kendisi, kendi sahnesinde açılır
+      ekran = "tirpan";
+      gorev = null;
+      tirpan.basla({ ad: EV_TANIMLARI[evId].bahceler[adim.bahce], bahce: adim.bahce + 1 });
+      return;
+    }
+    if (asama === 1) {
       // 2. Fındık Toplama: 14 fındık yakala
       gorev = { tip: 1, sepetX: 0.5, dusen: [], uret: 0.2, toplanan: 0, hedef: 14 };
     } else if (asama === 2 || asama === 4) {
@@ -321,22 +408,45 @@
     }
   }
 
-  function asamaTamamla() {
-    if (gecisKalan > 0) return;
+  function adimIlerlet() {
     const evKayit = kayit.evler[aktifEv];
-    const evTanim = EV_TANIMLARI[aktifEv];
-    ses.bitti();
-    yazi(W / 2, H * 0.44, "✓ " + ASAMALAR[evKayit.asama].ad + " Tamamlandı!", "#2B6B2E");
-    parcacik(W / 2, H * 0.45, "#F2C12E", 16);
-
-    if (evKayit.asama === 7) kayit.odunIstif += 1;
+    if (ADIMLAR[evKayit.asama].is === 7) kayit.odunIstif += 1;
     evKayit.asama++;
     kaydet();
+    olay("seruven_asama", { ev: EV_TANIMLARI[aktifEv].ad, asama: evKayit.asama });
+  }
+
+  function asamaTamamla() {
+    if (gecisKalan > 0) return;
+    const adim = ADIMLAR[kayit.evler[aktifEv].asama];
+    const yer = adim.bahce >= 0 ? EV_TANIMLARI[aktifEv].bahceler[adim.bahce] + ": " : "";
+    ses.bitti();
+    yazi(W / 2, H * 0.44, "✓ " + yer + ASAMALAR[adim.is].ad + " Tamamlandı!", "#2B6B2E");
+    parcacik(W / 2, H * 0.45, "#F2C12E", 16);
+    adimIlerlet();
     elEylem.hidden = true;
     gecisKalan = 1.25;
     hudGuncelle();
-    olay("seruven_asama", { ev: evTanim.ad, asama: evKayit.asama });
   }
+
+  // ---------- Tırpan aşaması (tirpan.js) ----------
+  function sesiYenile() {
+    sesAcik = oku(SES_ANAHTARI) !== "0";
+    sesDugmeGuncelle();
+  }
+  const tirpan = window.DuayeriTirpan("tirpan-", {
+    bitti() {
+      sesiYenile();
+      adimIlerlet();
+      gorevBaslat(aktifEv);
+      if (ekran === "gorev") sahne.focus({ preventScroll: true });
+    },
+    vazgec() {
+      sesiYenile();
+      haritayaDon();
+      sahne.focus({ preventScroll: true });
+    },
+  });
 
   function haritayaDon() {
     ekran = "harita";
@@ -346,17 +456,66 @@
     elEylem.hidden = true;
     hudGuncelle();
 
-    if (kayit.evler.every((e) => e.asama >= 9)) {
-      ekran = "sonuc";
-      sahne.classList.remove("oynaniyor");
-      tamEkranAyarla(false);
-      $("sonucPara").textContent = kayit.para.toLocaleString("tr-TR");
-      $("sonucKg").textContent = kayit.satilanKg + " kg";
-      $("sonucOdun").textContent = kayit.odunIstif + " odunluk";
-      $("sonucEv").textContent = "3 / 3";
-      elSonuc.hidden = false;
-      $("sonucUnvan").focus({ preventScroll: true });
+    kaydet();
+    if (hepsiBitti()) sezonuBitir();
+  }
+
+  function sezonuBitir() {
+    const sure = Math.max(1, Math.floor(kayit.sure));
+    const ad = adTemizle(elAd.value) || "Yarışçı";
+    const oncekiler = siralama();
+    if (!kayit.bitti) {
+      kayit.bitti = true;
+      kaydet();
+      const liste = yarisOku().concat({ ad, sure }).sort((a, b) => a.sure - b.sure).slice(0, 10);
+      yaz(YARIS_ANAHTARI, JSON.stringify(liste));
+      olay("seruven_bitti", { sure, kazanc: kayit.para });
     }
+    const birinci = !oncekiler.length || sure < oncekiler[0].sure;
+    const fark = rakip ? rakip.sure - sure : 0;
+    $("sonucUnvan").textContent = birinci ? "Köyün En Hızlısı!" : "Sezon Tamam!";
+    $("sonucNot").textContent = !rakip ? "Üç evin altı bahçesini de bitirdin."
+      : fark > 0 ? rakip.ad + " " + saatYaz(fark) + " geride kaldı, yarışı sen kazandın!"
+      : fark < 0 ? rakip.ad + " " + saatYaz(-fark) + " önde. Bir daha dene!" : rakip.ad + " ile aynı sürede bitirdin!";
+    $("sonucSure").textContent = saatYaz(sure);
+    $("sonucYeniRekor").hidden = !birinci || !oncekiler.length;
+    $("sonucPara").textContent = kayit.para.toLocaleString("tr-TR") + " ₺";
+    EV_TANIMLARI.forEach((ev) => { $("sonucEv" + ev.id).textContent = saatYaz(kayit.evler[ev.id].sure); });
+
+    const elSira = $("sonucSira");
+    elSira.textContent = "";
+    let buldu = false;
+    siralama().slice(0, 5).forEach((y) => {
+      const li = document.createElement("li");
+      const isim = document.createElement("span"), s = document.createElement("b");
+      isim.textContent = y.ad;
+      s.textContent = saatYaz(y.sure);
+      if (!buldu && !y.rakip && y.sure === sure && y.ad === ad) { li.className = "ben"; buldu = true; }
+      li.append(isim, s);
+      elSira.append(li);
+    });
+
+    ekran = "sonuc";
+    sahne.classList.remove("oynaniyor");
+    tamEkranAyarla(false);
+    elSonuc.hidden = false;
+    $("sonucUnvan").focus({ preventScroll: true });
+  }
+
+  async function paylas() {
+    const ad = adTemizle(elAd.value), sure = Math.floor(kayit.sure);
+    const adres = location.origin + location.pathname + "?sure=" + sure + (ad ? "&rakip=" + encodeURIComponent(ad) : "");
+    const metin = "Duayeri Köyü'nde fındık sezonunu " + saatYaz(sure) + " sürede bitirdim! Beni geçebilir misin?";
+    olay("oyun_paylas", { oyun: "seruven", sure });
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "Duayeri Hasat Serüveni", text: metin, url: adres });
+        return;
+      } catch (e) {
+        if (e.name === "AbortError") return;
+      }
+    }
+    window.open("https://wa.me/?text=" + encodeURIComponent(metin + " " + adres), "_blank", "noopener");
   }
 
   // ---------- Güncelleme ----------
@@ -383,17 +542,13 @@
     if (gecisKalan > 0) {
       gecisKalan -= dt;
       if (gecisKalan <= 0) {
-        if (kayit.evler[aktifEv].asama >= 9) haritayaDon();
+        if (kayit.evler[aktifEv].asama >= ADIM_SAYISI) haritayaDon();
         else gorevBaslat(aktifEv);
       }
       return;
     }
 
-    if (gorev.tip === 0) {
-      // Tırpan
-      gorev.aci += dt * 18;
-      if (basili) tirpanKontrol(fare.x, fare.y);
-    } else if (gorev.tip === 1) {
+    if (gorev.tip === 1) {
       // Fındık Toplama
       gorev.uret -= dt;
       if (gorev.uret <= 0) {
@@ -491,20 +646,6 @@
     } else if (gorev.tip === 8) {
       // Gübre & İlaçlama
       if (basili) gubreKontrol(fare.x, fare.y, dt);
-    }
-  }
-
-  function tirpanKontrol(px, py) {
-    if (!gorev || gorev.tip !== 0) return;
-    for (const ot of gorev.otlar) {
-      if (ot.kesildi) continue;
-      if (Math.hypot(ot.x * W - px, ot.y * H - py) < 42) {
-        ot.kesildi = true;
-        gorev.kesilen++;
-        ses.kes();
-        parcacik(ot.x * W, ot.y * H, "#6FA848", 6);
-        if (gorev.kesilen >= gorev.toplam) { asamaTamamla(); return; }
-      }
     }
   }
 
@@ -615,25 +756,31 @@
     // 3 Parsel ve 3 Ev
     for (const ev of EV_TANIMLARI) {
       const durum = kayit.evler[ev.id];
-      const bitti = durum.asama >= 9;
+      const bitti = durum.asama >= ADIM_SAYISI;
       const secili = hoverEv === ev.id;
+      const siradaki = ADIMLAR[durum.asama];
 
-      // Parsel sınır alanı
-      ctx.save();
-      ctx.beginPath();
-      ev.parsel.forEach(([px, py], idx) => {
-        if (idx === 0) ctx.moveTo(px * W, py * H);
-        else ctx.lineTo(px * W, py * H);
+      // Evin iki bahçesi: otu biçilen bahçe açık yeşile döner
+      ev.alanlar.forEach((pts, b) => {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach(([px, py], idx) => {
+          if (idx === 0) ctx.moveTo(px * W, py * H);
+          else ctx.lineTo(px * W, py * H);
+        });
+        ctx.closePath();
+        ctx.fillStyle = bitti ? "rgba(242, 193, 46, 0.22)" : (isBitti(durum, 0, b) ? "rgba(190, 214, 124, 0.42)" : "rgba(180, 205, 140, 0.12)");
+        ctx.fill();
+        if (secili) {
+          ctx.fillStyle = "rgba(255, 251, 239, 0.14)";
+          ctx.fill();
+        }
+        ctx.setLineDash([8, 6]);
+        ctx.strokeStyle = bitti ? "#F2C12E" : (secili ? "#FFF5C0" : "rgba(255, 251, 239, 0.52)");
+        ctx.lineWidth = secili ? 3.5 : 2;
+        ctx.stroke();
+        ctx.restore();
       });
-      ctx.closePath();
-      ctx.fillStyle = bitti ? "rgba(242, 193, 46, 0.22)" : (secili ? "rgba(255, 251, 239, 0.26)" : "rgba(180, 205, 140, 0.14)");
-      ctx.fill();
-      ctx.setLineDash([8, 6]);
-      ctx.strokeStyle = bitti ? "#F2C12E" : (secili ? "#FFF5C0" : "rgba(255, 251, 239, 0.52)");
-      ctx.lineWidth = secili ? 3.5 : 2;
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
 
       // Ev ve önündeki harman düzlüğü
       const ex = ev.cx * W;
@@ -644,7 +791,7 @@
       ctx.beginPath();
       ctx.ellipse(ex + 52, ey + 14, 34, 22, 0, 0, Math.PI * 2);
       ctx.fill();
-      if (durum.asama === 2 || durum.asama === 4) {
+      if (siradaki && (siradaki.is === 2 || siradaki.is === 4)) {
         ctx.fillStyle = "#B06931";
         ctx.beginPath();
         ctx.ellipse(ex + 52, ey + 14, 22, 13, 0, 0, Math.PI * 2);
@@ -671,8 +818,8 @@
       ctx.stroke();
       ctx.restore();
 
-      // Odunluk (8. aşama bitince dolu görünür)
-      if (durum.asama >= 8) {
+      // Odunluk (odun kesme bitince dolu görünür)
+      if (isBitti(durum, 7, -1)) {
         ctx.fillStyle = "#8C5A2B";
         ctx.fillRect(ex - 54, ey + 14, 22, 14);
         ctx.strokeStyle = "#4A2B0F";
@@ -680,15 +827,15 @@
       }
 
       // Ev bilgi etiketi
-      const etiket = bitti ? "✓ Sezon Tamamlandı!" : ASAMALAR[durum.asama].kisa + " →";
+      const etiket = bitti ? "✓ Bitti, " + saatYaz(durum.sure) : adimYaz(ev.id, durum.asama) + " →";
       ctx.save();
-      const bx = ex;
+      const bx = Math.max(ex, 98);
       const by = ey + 52;
       ctx.fillStyle = bitti ? "#2B6B2E" : (secili ? "#FFFBEF" : "rgba(255, 251, 239, 0.94)");
       ctx.strokeStyle = bitti ? "#F2C12E" : "#693F18";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(bx - 88, by - 22, 176, 46, 12);
+      ctx.roundRect(bx - 92, by - 22, 184, 46, 12);
       ctx.fill();
       ctx.stroke();
 
@@ -701,10 +848,32 @@
       ctx.font = "700 12px Inter, sans-serif";
       ctx.fillText(etiket, bx, by + 11);
       ctx.restore();
+
+      // Bahçe adları
+      ev.alanlar.forEach((pts, b) => {
+        const ys = pts.map((p) => p[1] * H);
+        const ust = Math.max(Math.min(...ys), ustPay - 4), alt = Math.max(...ys);
+        const sira = !bitti && siradaki.bahce === b;
+        const ad = (bitti ? "✓ " : "") + ev.bahceler[b];
+        ctx.font = "800 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const g = ctx.measureText(ad).width + 22;
+        // Havli'nin adı evin üstünde, ikinci bahçenin adı kendi alanının ortasında durur
+        const x = b ? bx : Math.max(pts[0][0] * W, pts[3][0] * W) + g / 2 + 8;
+        const y = b ? (ust + alt) / 2 : ust + 20;
+        ctx.fillStyle = sira ? "#F2C12E" : "rgba(26, 46, 28, 0.86)";
+        ctx.beginPath();
+        ctx.roundRect(x - g / 2, y - 12, g, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = sira ? "#2D2116" : "#FFFBEF";
+        ctx.fillText(ad, x, y + 1);
+      });
     }
 
     // Alt sağ ipucu şeridi (ev etiketleriyle çakışmaz)
-    const ipucu = "Bir evin bahçesine tıkla ve fındık işini başlat!";
+    const hedef = siralama()[0];
+    const ipucu = hedef ? "Geçilecek süre: " + saatYaz(hedef.sure) + " (" + hedef.ad + ")" : "Bir eve tıkla, sıradaki işi başlat!";
     ctx.font = "700 13px Inter, sans-serif";
     const ipucuG = Math.min(W - 24, ctx.measureText(ipucu).width + 32);
     const ipucuX = W > 640 ? W - ipucuG - 18 : (W - ipucuG) / 2;
@@ -725,7 +894,7 @@
     const kutuG = Math.min(W - 24, Math.max(300, metinG));
     const cubukG = Math.min(kutuG - 24, 340);
     const x = (W - cubukG) / 2;
-    const y = 76;
+    const y = ustPay + 8;
     ctx.fillStyle = "rgba(255, 251, 239, 0.94)";
     ctx.beginPath();
     ctx.roundRect((W - kutuG) / 2, y - 8, kutuG, 42, 14);
@@ -746,46 +915,7 @@
   function cizGorev() {
     if (!gorev) return;
 
-    if (gorev.tip === 0) {
-      // 1. Tırpan
-      ctx.fillStyle = "#7BA44D";
-      ctx.fillRect(0, 0, W, H);
-      for (const ot of gorev.otlar) {
-        const ox = ot.x * W, oy = ot.y * H;
-        if (ot.kesildi) {
-          ctx.fillStyle = "#A3B97A";
-          ctx.beginPath();
-          ctx.ellipse(ox, oy, 16, 8, 0, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle = "#3E6E28";
-          ctx.beginPath();
-          ctx.moveTo(ox - 16, oy + 10);
-          ctx.lineTo(ox - 8, oy - 18);
-          ctx.lineTo(ox, oy + 4);
-          ctx.lineTo(ox + 6, oy - 22);
-          ctx.lineTo(ox + 16, oy + 10);
-          ctx.closePath();
-          ctx.fill();
-        }
-      }
-      // Dönen tırpan kafası
-      ctx.save();
-      ctx.translate(fare.x, fare.y);
-      ctx.rotate(gorev.aci);
-      ctx.strokeStyle = "#E5ECEF";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo(-26, 0); ctx.lineTo(26, 0);
-      ctx.moveTo(0, -26); ctx.lineTo(0, 26);
-      ctx.stroke();
-      ctx.fillStyle = "#D95D24";
-      ctx.beginPath();
-      ctx.arc(0, 0, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      ilerlemeCubuguCiz("Otları biçmek için fareyi/parmağını otların üstünde gezdir (" + gorev.kesilen + "/" + gorev.toplam + ")", gorev.kesilen / gorev.toplam);
-    } else if (gorev.tip === 1) {
+    if (gorev.tip === 1) {
       // 2. Fındık Toplama
       const gr = ctx.createLinearGradient(0, 0, 0, H);
       gr.addColorStop(0, "#CFE3DC");
@@ -1053,7 +1183,7 @@
 
   function ciz() {
     ctx.clearRect(0, 0, W, H);
-    if (ekran === "harita" || ekran === "giris" || ekran === "sonuc") {
+    if (ekran !== "gorev") {
       cizHarita();
     } else {
       cizGorev();
@@ -1074,6 +1204,8 @@
       ctx.save();
       ctx.globalAlpha = sinirla(yz.omur / yz.max, 0, 1);
       ctx.font = "800 19px Inter, sans-serif";
+      const sigar = Math.min(1, (W - 24) / ctx.measureText(yz.metin).width);
+      if (sigar < 1) ctx.font = "800 " + 19 * sigar + "px Inter, sans-serif";
       ctx.lineWidth = 4;
       ctx.strokeStyle = "rgba(255, 251, 239, 0.94)";
       ctx.strokeText(yz.metin, yz.x, yz.y);
@@ -1084,10 +1216,11 @@
   }
 
   function dongu(simdi) {
-    const dt = sonKare ? Math.min(0.05, (simdi - sonKare) / 1000) : 0.016;
+    const gecen = sonKare ? (simdi - sonKare) / 1000 : 0.016;
     sonKare = simdi;
-    guncelle(dt);
-    ciz();
+    saatIsle(gecen);
+    guncelle(Math.min(0.05, gecen));
+    if (ekran !== "tirpan") ciz();
     requestAnimationFrame(dongu);
   }
 
@@ -1107,7 +1240,6 @@
       }
     } else if (ekran === "gorev" && gorev) {
       if (gorev.tip === 1) gorev.sepetX = sinirla(p.x / W, 0.08, 0.92);
-      if (gorev.tip === 0) tirpanKontrol(p.x, p.y);
     }
   });
 
@@ -1124,8 +1256,7 @@
         }
       }
     } else if (ekran === "gorev" && gorev && gecisKalan <= 0) {
-      if (gorev.tip === 0) tirpanKontrol(p.x, p.y);
-      else if (gorev.tip === 1) gorev.sepetX = sinirla(p.x / W, 0.08, 0.92);
+      if (gorev.tip === 1) gorev.sepetX = sinirla(p.x / W, 0.08, 0.92);
       else if (gorev.tip === 2 || gorev.tip === 4 || gorev.tip === 5 || gorev.tip === 7) eylemTetikle();
       else if (gorev.tip === 3) {
         for (let i = gorev.ogeler.length - 1; i >= 0; i--) {
@@ -1190,6 +1321,10 @@
 
   function haritayiAc() {
     sesHazirla();
+    const ad = adTemizle(elAd.value);
+    elAd.value = ad;
+    yaz(AD_ANAHTARI, ad);
+    if (kayit.bitti) kayit = yeniKayit();
     ekran = "harita";
     elGiris.hidden = true;
     elSonuc.hidden = true;
@@ -1197,9 +1332,12 @@
     tamEkranAyarla(true);
     hudGuncelle();
     sahne.focus({ preventScroll: true });
+    // Son iş bitmiş ama sonuç görülmeden sayfa kapanmışsa
+    if (hepsiBitti()) sezonuBitir();
   }
 
   function cikis() {
+    kaydet();
     ekran = "giris";
     aktifEv = -1;
     gorev = null;
@@ -1223,7 +1361,14 @@
   elBasla.addEventListener("click", haritayiAc);
   elSifirla.addEventListener("click", sifirlaVeBasla);
   elTekrar.addEventListener("click", sifirlaVeBasla);
-  elSonucKapat.addEventListener("click", haritayiAc);
+  elSonucKapat.addEventListener("click", () => {
+    cikis();
+    elAd.focus({ preventScroll: true });
+    elAd.select();
+  });
+  elAd.addEventListener("keydown", (ev) => { if (ev.key === "Enter") haritayiAc(); });
+  $("oyunPaylas").addEventListener("click", paylas);
+  window.addEventListener("pagehide", () => { if (ekran !== "giris" && ekran !== "sonuc") kaydet(); });
   elSes.addEventListener("click", () => {
     sesAcik = !sesAcik;
     yaz(SES_ANAHTARI, sesAcik ? "1" : "0");

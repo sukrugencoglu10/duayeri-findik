@@ -60,20 +60,21 @@
   <section class="page-hero">
     <div class="container">
       <span class="page-eyebrow">Mini Oyun</span>
-      <h1>Patoz &amp; Harman Ayıklama</h1>
-      <p>Toplanan fındıklar patozdan dökülüyor! Taş, zuruf ve çürükleri ayıkla; sağlamlar çuvala dolsun.</p>
+      <h1>Patoz &amp; Harman Oyunu</h1>
+      <p>Harmana serilen fındıkları patozun hortumuyla çek! Deneler çuvallara dolsun, taş ve dalları çekme.</p>
     </div>
   </section>
 
   <main style="padding: 2rem 0 3.5rem;">
     <div class="container">
       <div class="oyun-kutu">
-        <div class="oyun-sahne oyun-sahne--patoz" id="oyunSahne" tabindex="-1" role="group" aria-label="Patoz ve harman ayıklama oyunu">
-          <canvas id="oyunCanvas" role="img" aria-label="Patoz makinesi, harman eleği üzerinde akan fındıklar ve altta Duayeri fındık çuvalı"></canvas>
+        <div class="oyun-sahne oyun-sahne--patoz" id="oyunSahne" tabindex="-1" role="group" aria-label="Patoz ve harman oyunu">
+          <canvas id="oyunCanvas" role="img" aria-label="Traktöre bağlı kırmızı fındık patozu, esnek hortumla harmandan çekilen fındıklar ve dolan çuvallar"></canvas>
 
           <div class="oyun-ust">
-            <div class="oyun-pul"><b id="oyunSkor">0</b> puan</div>
-            <div class="oyun-pul oyun-pul--sure"><b id="oyunSure">45</b> sn</div>
+            <div class="oyun-pul"><b id="oyunSkor">0</b> kg</div>
+            <div class="oyun-pul oyun-pul--sure"><b id="oyunSure">60</b> sn</div>
+            <div class="oyun-pul">Randıman %<b id="oyunRandiman">55</b></div>
             <div class="oyun-pul oyun-carpan" id="oyunCarpan">×1</div>
             <div class="oyun-dugmeler">
               <button type="button" class="oyun-ikon" id="oyunSes" aria-label="Sesi kapat" aria-pressed="true">
@@ -96,13 +97,13 @@
           <!-- Giriş ekranı -->
           <div class="oyun-ekran" id="oyunGiris">
             <div class="oyun-kart">
-              <h2>Harmanda tertemiz fındık!</h2>
-              <p><span class="oyun-fareli">Taş, zuruf ve çürükleri tıklayarak ayıkla (Boşluk tuşu da ayıklar).</span><span class="oyun-dokunmatik">Taş, zuruf ve çürüklere dokunarak elekten at.</span> Sağlam fındıklara dokunma, çuvala dolsun!</p>
+              <h2>1 dakikada kaç kg dene?</h2>
+              <p><span class="oyun-fareli">Patozun kırmızı hortumunu farenle (ya da ok tuşlarıyla) harmanda gezdir.</span><span class="oyun-dokunmatik">Patozun kırmızı hortumunu parmağınla harmanda gezdir.</span> Her çuval <strong>60 kg</strong> dolunca en sağa istiflenir; taş çekersen hem <strong>kg</strong> hem <strong>randıman</strong> düşer!</p>
               <ul class="oyun-aciklama">
-                <li><canvas data-resim="findik" aria-hidden="true"></canvas><span>Sağlam</span><b>Bırak (+2)</b></li>
-                <li><canvas data-resim="zuruf" aria-hidden="true"></canvas><span>Zuruf</span><b>At (+2)</b></li>
-                <li class="eksi"><canvas data-resim="tas" aria-hidden="true"></canvas><span>Taş</span><b>At (+3)</b></li>
-                <li class="eksi"><canvas data-resim="curuk" aria-hidden="true"></canvas><span>Çürük</span><b>At (+4)</b></li>
+                <li><canvas data-resim="findik" aria-hidden="true"></canvas><span>Fındık</span><b>+3 kg</b></li>
+                <li><canvas data-resim="altin" aria-hidden="true"></canvas><span>Altın</span><b>+6 kg</b></li>
+                <li class="eksi"><canvas data-resim="tas" aria-hidden="true"></canvas><span>Taş</span><b>−6 kg / −3 R</b></li>
+                <li class="eksi"><canvas data-resim="dal" aria-hidden="true"></canvas><span>Kuru Dal</span><b>−4 kg / −2 R</b></li>
               </ul>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="oyunBasla" disabled>Patozu Çalıştır</button>
@@ -116,7 +117,7 @@
           <div class="oyun-ekran" id="oyunDurdu" hidden>
             <div class="oyun-kart">
               <h2>Mola verdin</h2>
-              <p>Patoz durdu, fındıklar elekte bekliyor.</p>
+              <p>Traktör rölantide, harman seni bekliyor.</p>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="oyunDevam">Devam Et</button>
                 <button type="button" class="btn btn-light" id="oyunCik">Oyundan Çık</button>
@@ -129,12 +130,12 @@
             <div class="oyun-kart">
               <h2 id="sonucUnvan" tabindex="-1">Patoz Ustası</h2>
               <p id="sonucNot"></p>
-              <div class="sonuc-skor"><span id="sonucSkor">0</span> <small>puan</small></div>
+              <div class="sonuc-skor"><span id="sonucSkor">0</span> <small>kg</small></div>
               <span class="sonuc-yeni" id="sonucYeniRekor" hidden>Yeni rekor!</span>
               <dl class="sonuc-liste">
-                <div><dt>Ayıklanan</dt><dd id="sonucAyiklanan">0</dd></div>
-                <div><dt>Randıman</dt><dd id="sonucRandiman">%100</dd></div>
-                <div><dt>Rekorun</dt><dd id="sonucRekor">0</dd></div>
+                <div><dt>Dolan çuval (60 kg)</dt><dd id="sonucAyiklanan">0</dd></div>
+                <div><dt>Randıman</dt><dd id="sonucRandiman">%55</dd></div>
+                <div><dt>Rekorun</dt><dd id="sonucRekor">0 kg</dd></div>
               </dl>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="oyunTekrar">Tekrar Oyna</button>
