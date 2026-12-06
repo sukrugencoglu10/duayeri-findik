@@ -32,6 +32,8 @@
   const HUCRE = 20;
   const KESIM = 30;
   const SAP = 62;
+  // Yan yana iki ocağın arası en az bu kadar olsun ki tırpancı geçebilsin
+  const OCAK_ARA = 175;
 
   const azHareket = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const tamEkranMi = window.matchMedia("(max-width: 768px), (max-height: 520px)");
@@ -290,25 +292,33 @@
     return null;
   }
 
+  // Ocaklar gerçek bahçedeki gibi sıra sıra dikilir: kısa kenarda 2, uzun kenarda 3'ten 5'e çıkar
+  function ocakDiz(no) {
+    const yatay = alan.g >= alan.u;
+    const uzun = Math.max(2, Math.min(2 + no, 5, Math.floor((yatay ? alan.g : alan.u) / OCAK_ARA)));
+    const nx = yatay ? uzun : 2, ny = yatay ? 2 : uzun, gx = alan.g / nx, gy = alan.u / ny;
+    ocaklar = [];
+    for (let i = 0; i < nx * ny; i++) ocaklar.push({ x: alan.x + ((i % nx) + 0.5) * gx, y: alan.y + (Math.floor(i / nx) + 0.5) * gy });
+    // Tırpancı iki sütunun arasından başlar, önü açık olur
+    return { x: W / 2 - (nx % 2 ? gx / 2 : 0), y: alan.y + alan.u - 46 };
+  }
+
   function bahceKur() {
     const no = oyun.bahce;
-    const bas = { x: W / 2, y: alan.y + alan.u - 46 };
-    ocaklar = [];
+    const bas = ocakDiz(no);
     fidanlar = [];
     taslar = [];
     bidonlar = [];
-    const ekle = (dizi, adet, kenar, ara) => {
+    const ekle = (dizi, adet, kenar, ocaktan) => {
       for (let i = 0; i < adet; i++) {
-        const p = yerBul(kenar, (q) => uzak(q, bas) > 135 &&
-          ocaklar.every((o) => uzak(o, q) > (dizi === ocaklar ? 200 : 128)) &&
-          [...fidanlar, ...taslar, ...bidonlar].every((o) => uzak(o, q) > ara));
+        const p = yerBul(kenar, (q) => uzak(q, bas) > 135 && ocaklar.every((o) => uzak(o, q) > ocaktan) &&
+          [...fidanlar, ...taslar, ...bidonlar].every((o) => uzak(o, q) > 95));
         if (p) dizi.push(p);
       }
     };
-    ekle(ocaklar, Math.min(3 + no, 7), 92, 0);
-    ekle(fidanlar, Math.min(1 + no, 6), 50, 105);
-    ekle(taslar, Math.min(no, 5), 40, 105);
-    ekle(bidonlar, no > 2 ? 2 : 1, 50, 105);
+    ekle(bidonlar, no > 2 ? 2 : 1, 50, 100);
+    ekle(taslar, Math.min(no, 5), 40, 118);
+    ekle(fidanlar, Math.min(1 + no, 6), 50, 104);
 
     sutun = Math.floor(alan.g / HUCRE);
     satir = Math.floor(alan.u / HUCRE);
@@ -713,7 +723,7 @@
     } else if (durum === "gecis") {
       const once = oyun.gecis;
       oyun.gecis += dt;
-      otSaydam = Math.max(0, 1 - oyun.gecis * 2);
+      if (oyun.gecis < 1.5) otSaydam = Math.max(0, 1 - oyun.gecis * 2);
       motorSesi(0.3);
       if (once < 1.5 && oyun.gecis >= 1.5) {
         oyun.bahce++;
