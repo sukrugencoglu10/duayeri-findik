@@ -46,6 +46,35 @@
   border-color: var(--primary);
   color: var(--white);
 }
+.oyun-sahne--seruven.oynaniyor #oyunCanvas { cursor: pointer; }
+.seruven-eylem {
+  position: absolute;
+  inset: auto 0 18px;
+  display: flex;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0 1rem;
+  pointer-events: none;
+  z-index: 3;
+}
+.seruven-eylem button {
+  pointer-events: auto;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid rgba(255, 251, 239, 0.85);
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--white);
+  font: 800 1.05rem var(--font-body);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+}
+.seruven-eylem button:hover { filter: brightness(1.08); }
+.seruven-eylem button.uyari { background: #B83B28; }
+.seruven-eylem button.altin { background: #C28212; }
+@media (max-width: 768px) {
+  .seruven-eylem { bottom: 14px; }
+  .seruven-eylem button { padding: 0.55rem 1.1rem; font-size: 0.92rem; }
+}
 .oyun-sahne [hidden] { display: none !important; }
 
 /* ---------- Üst göstergeler ---------- */
