@@ -21,7 +21,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"></noscript>
   <link rel="stylesheet" href="css/style.min.css">
-  <link rel="stylesheet" href="css/oyun.min.css?v=5">
+  <link rel="stylesheet" href="css/oyun.min.css?v=10">
   <link rel="preload" as="style" href="css/asistan.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="css/asistan.min.css"></noscript>
 </head>
@@ -59,9 +59,9 @@
 
   <section class="page-hero">
     <div class="container">
-      <span class="page-eyebrow">5 Basamaklı Fındık Serüveni</span>
+      <span class="page-eyebrow">8 Basamaklı Fındık Serüveni</span>
       <h1>Duayeri Hasat Serüveni</h1>
-      <p>Tırpan, Fındık Toplama, I. Kurutma, Patoz ve II. Kurutma! Her basamakta %50 üstü oranla +11, altında +7 randıman kazan ve fındığını sat.</p>
+      <p>Gübre ve İlaçlama, Tırpan, Işkın Alma, Fındık Toplama, I. Kurutma, Patoz, II. Kurutma ve Satış! Her basamakta %50 üstü oranla +11, altında +7 randıman kazan ve fındığını sat.</p>
     </div>
   </section>
 
@@ -101,15 +101,17 @@
           <!-- Giriş ekranı -->
           <div class="oyun-ekran" id="oyunGiris">
             <div class="oyun-kart">
-              <h2>5 Basamaklı Hasat Serüveni</h2>
-              <p>3 evin ikişer bahçesi var. Sezonu en kısa sürede bitiren kazanır!</p>
-              <button type="button" class="seruven-kurallar-btn" data-kurallar-ac>Kurallar</button>
+              <h2>Hasat Serüveni Başlasın</h2>
+              <p>Sezonu en kısa ve karlı bitiren kazanır!</p>
               <ol class="seruven-basamaklar" id="girisBasamaklar">
-                <li class="aktif">1. Tırpan<b>Bekliyor</b></li>
-                <li>2. Fındık Toplama<b>Bekliyor</b></li>
-                <li>3. I. Kurutma<b>Bekliyor</b></li>
-                <li>4. Patoz<b>Bekliyor</b></li>
-                <li>5. II. Kurutma<b>Bekliyor</b></li>
+                <li class="aktif">1. Gübre ve İlaçlama<b>Bekliyor</b></li>
+                <li>2. Tırpan<b>Bekliyor</b></li>
+                <li>3. Işkın Alma<b>Bekliyor</b></li>
+                <li>4. Fındık Toplama<b>Bekliyor</b></li>
+                <li>5. I. Kurutma<b>Bekliyor</b></li>
+                <li>6. Patoz<b>Bekliyor</b></li>
+                <li>7. II. Kurutma<b>Bekliyor</b></li>
+                <li>8. Satış<b>Bekliyor</b></li>
               </ol>
               <div class="seruven-tablo-sar">
                 <table class="seruven-ozet-tablo" aria-label="Hasat özeti">
@@ -117,19 +119,16 @@
                   <tr><th>kg</th><td id="girisKg">0 kg</td></tr>
                   <tr><th>TL</th><td id="girisTl">0 ₺</td></tr>
                 </table>
-                <table class="seruven-barem" aria-label="Randıman satış baremleri">
-                  <tr><td>55 – 50 rand.</td><td><b>350 ₺/kg</b></td></tr>
-                  <tr><td>50 – 45 rand.</td><td><b>300 ₺/kg</b></td></tr>
-                  <tr><td>45 – 40 rand.</td><td><b>250 ₺/kg</b></td></tr>
-                  <tr class="red"><td>40 – 35 rand.</td><td><b>Bu fındık alınmaz</b></td></tr>
-                </table>
               </div>
-              <label class="seruven-ad" style="margin-top:0.75rem;">Yarışçının adı
+              <label class="seruven-ad" style="margin-top:0.75rem;">Amelenin adı 😂
                 <input type="text" id="yarisAd" maxlength="14" autocomplete="off" enterkeyhint="go" placeholder="Adını yaz">
               </label>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="oyunBasla" disabled>Köy Haritasını Aç</button>
                 <button type="button" class="btn btn-light" id="oyunSifirla" hidden>Yeni Sezon Başlat</button>
+              </div>
+              <div class="seruven-kart-alt">
+                <button type="button" class="seruven-kurallar-btn" data-kurallar-ac>Kurallar</button>
               </div>
               <p class="oyun-rekor" id="girisDurum" hidden></p>
               <p class="oyun-rekor" id="girisRekor" hidden></p>
@@ -140,8 +139,7 @@
           <!-- Adım Adım 5 Basamak İlerleme ve Satış Paneli -->
           <div class="oyun-ekran" id="seruvenTakip" hidden>
             <div class="oyun-kart">
-              <h2 id="takipBaslik">Sinan'ın Evi — 5 Basamak</h2>
-              <button type="button" class="seruven-kurallar-btn" data-kurallar-ac>Kurallar</button>
+              <h2 id="takipBaslik">Sinan'ın Evi — 8 Basamak</h2>
               <ol class="seruven-basamaklar" id="takipBasamaklar"></ol>
               <div class="seruven-tablo-sar">
                 <table class="seruven-ozet-tablo" aria-label="Ev hasat tablosu">
@@ -149,17 +147,25 @@
                   <tr><th>kg</th><td id="takipKg">0 kg</td></tr>
                   <tr><th>TL</th><td id="takipTl">0 ₺</td></tr>
                 </table>
-                <table class="seruven-barem" id="takipBarem" aria-label="Satış fiyat baremleri">
-                  <tr data-min="50"><td>55 – 50 rand.</td><td><b>350 ₺/kg</b></td></tr>
-                  <tr data-min="45"><td>50 – 45 rand.</td><td><b>300 ₺/kg</b></td></tr>
-                  <tr data-min="40"><td>45 – 40 rand.</td><td><b>250 ₺/kg</b></td></tr>
-                  <tr data-min="0" class="red"><td>40 – 35 rand.</td><td><b>Bu fındık alınmaz</b></td></tr>
+                <table class="seruven-barem" id="takipBarem" aria-label="Fındık fiyat listesi">
+                  <thead>
+                    <tr><th colspan="2">Fındık Fiyat Listesi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr data-min="50"><td>55 – 50 rand.</td><td><b>350 ₺/kg</b></td></tr>
+                    <tr data-min="45"><td>50 – 45 rand.</td><td><b>300 ₺/kg</b></td></tr>
+                    <tr data-min="40"><td>45 – 40 rand.</td><td><b>250 ₺/kg</b></td></tr>
+                    <tr data-min="0" class="red"><td>40 – 35 rand.</td><td><b>Bu fındık alınmaz</b></td></tr>
+                  </tbody>
                 </table>
               </div>
               <p id="takipNot" style="margin-top:0.6rem;font-weight:700;"></p>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="takipDevam">Basamağı Başlat</button>
                 <button type="button" class="btn btn-light" id="takipHarita">Köy Haritasına Dön</button>
+              </div>
+              <div class="seruven-kart-alt">
+                <button type="button" class="seruven-kurallar-btn" data-kurallar-ac>Kurallar</button>
               </div>
             </div>
           </div>
@@ -193,6 +199,16 @@
               <h2 id="kurallarBaslik" tabindex="-1">Kurallar</h2>
               <ol class="seruven-kurallar-liste" id="kurallarListe">
                 <li>%50 üstü oran → <b>+11 Randıman</b> • %50 altı → <b>+7 Randıman</b></li>
+                <li>
+                  <b>Satış Fiyat Baremleri:</b>
+                  <table class="seruven-barem seruven-kurallar-barem" aria-label="Randıman satış baremleri">
+                    <tr><td>55 – 50 rand.</td><td><b>350 ₺/kg</b></td></tr>
+                    <tr><td>50 – 45 rand.</td><td><b>300 ₺/kg</b></td></tr>
+                    <tr><td>45 – 40 rand.</td><td><b>250 ₺/kg</b></td></tr>
+                    <tr class="red"><td>40 – 35 rand.</td><td><b>Bu fındık alınmaz</b></td></tr>
+                  </table>
+                </li>
+                <li><b>Tırpan Kuralı:</b> 2 bahçe × 30 sn — Ortalama %55 üstü → <b>+11 Randıman</b>, altı → <b>+7 Randıman</b></li>
               </ol>
               <div class="oyun-butonlar">
                 <button type="button" class="btn btn-primary" id="kurallarKapat">Kapat</button>
@@ -354,6 +370,6 @@
   <script src="js/asistan.min.js" defer></script>
   <script src="js/tirpan.min.js?v=4" defer></script>
   <script src="js/patoz.min.js?v=3" defer></script>
-  <script src="js/seruven.min.js?v=5" defer></script>
+  <script src="js/seruven.min.js?v=8" defer></script>
 </body>
 </html>

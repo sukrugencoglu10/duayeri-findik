@@ -14,7 +14,7 @@
   const canvas = $("oyunCanvas");
   const ctx = canvas.getContext("2d");
 
-  const KAYIT_ANAHTARI = "duayeri-seruven-v3";
+  const KAYIT_ANAHTARI = "duayeri-seruven-v5";
   const YARIS_ANAHTARI = "duayeri-seruven-yaris";
   const AD_ANAHTARI = "duayeri-seruven-ad";
   const SES_ANAHTARI = "duayeri-oyun-ses";
@@ -32,19 +32,21 @@
     return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
   };
 
-  // ---------- 5 Basamak Tanımı ----------
+  // ---------- 8 Basamak Tanımı (7 iş + 8. Satış) ----------
   const ASAMALAR = [
-    { ad: "Tırpan",         kisa: "Tırpan" },
-    { ad: "Fındık Toplama", kisa: "Fındık Toplama" },
-    { ad: "I. Kurutma",     kisa: "I. Kurutma" },
-    { ad: "Patoz",          kisa: "Patoz" },
-    { ad: "II. Kurutma",    kisa: "II. Kurutma" },
+    { ad: "Gübre ve İlaçlama", kisa: "Gübre & İlaç",   tip: 8 },
+    { ad: "Tırpan",            kisa: "Tırpan",         tip: 0 },
+    { ad: "Işkın Alma",        kisa: "Işkın Alma",     tip: 6 },
+    { ad: "Fındık Toplama",    kisa: "Fındık Toplama", tip: 1, ikiBahce: true },
+    { ad: "I. Kurutma",        kisa: "I. Kurutma",     tip: 2 },
+    { ad: "Patoz",             kisa: "Patoz",          tip: 3 },
+    { ad: "II. Kurutma",       kisa: "II. Kurutma",    tip: 4 },
   ];
 
   // Tırpan ve toplama iki bahçede de yapılır, basamağın oranı ikisinin ortalamasıdır.
   // Tırpan iki bahçeyi tek turda kendi bitirir; toplamada bahçeler burada sırayla açılır (ikiBahce)
-  const ADIMLAR = ASAMALAR.map((_, is) => ({ is, ikiBahce: is === 1 }));
-  const ADIM_SAYISI = ADIMLAR.length; // 5 basamak
+  const ADIMLAR = ASAMALAR.map((a, idx) => ({ idx, is: a.tip, ikiBahce: !!a.ikiBahce }));
+  const ADIM_SAYISI = ADIMLAR.length; // 7 iş basamağı + 8. Satış
   const isBitti = (evKayit, is) => evKayit.asama > is;
   // Sıradaki bahçe (0 ya da 1); iş harmandaysa -1
   const siradakiBahce = (evKayit) => {
@@ -53,7 +55,7 @@
   };
   const adimYaz = (evId, no) => {
     const b = siradakiBahce(kayit.evler[evId]);
-    return (no + 1) + "/5 " + (b >= 0 ? EV_TANIMLARI[evId].bahceler[b] + " " : "") + (no === 1 ? "Toplama" : ASAMALAR[no].kisa);
+    return (no + 1) + "/8 " + (b >= 0 ? EV_TANIMLARI[evId].bahceler[b] + " " : "") + (ASAMALAR[no].tip === 1 ? "Toplama" : ASAMALAR[no].kisa);
   };
 
   function satisFiyati(r) {
@@ -461,7 +463,7 @@
     evKayit.bahceOran = [];
     const yuzde = sinirla(Math.round(oran == null ? 100 : oran), 0, 100);
     const ekRandiman = ozelRandiman != null ? ozelRandiman : (yuzde >= 50 ? 11 : 7);
-    evKayit.randiman = (evKayit.randiman || 0) + ekRandiman;
+    evKayit.randiman = Math.min(55, (evKayit.randiman || 0) + ekRandiman);
     if (!Array.isArray(evKayit.sonuclar)) evKayit.sonuclar = [];
     evKayit.sonuclar[evKayit.asama] = { oran: yuzde, randiman: ekRandiman };
     evKayit.asama++;
@@ -486,7 +488,7 @@
     }
     const { yuzde, ekRandiman } = adimIlerlet(oran);
     ses.bitti();
-    yazi(W / 2, H * 0.42, "✓ " + ASAMALAR[adim.is].ad + " (%" + yuzde + ") → +" + ekRandiman + " Randıman!", ekRandiman === 11 ? "#2B6B2E" : "#9C6708");
+    yazi(W / 2, H * 0.42, "✓ " + ASAMALAR[adim.idx].ad + " (%" + yuzde + ") → +" + ekRandiman + " Randıman!", ekRandiman === 11 ? "#2B6B2E" : "#9C6708");
     parcacik(W / 2, H * 0.45, "#F2C12E", 16);
     elEylem.hidden = true;
     gecisKalan = 1.25;
@@ -502,7 +504,14 @@
     gecisKalan = 0;
     elEylem.hidden = true;
 
-    elTakipBaslik.textContent = ev.ad + " (" + ev.cesit + ") — 5 Basamak";
+    const r = ek.randiman || 0;
+    const fiyat = satisFiyati(r);
+    const kg = ev.hedefKg;
+    const tl = ek.asama >= ADIM_SAYISI ? kg * fiyat : 0;
+
+    elTakipBaslik.textContent = ev.ad + " (" + ev.cesit + ") — 8 Basamak";
+    const satisCls = ek.satildi ? (fiyat > 0 ? "tamam" : "dusuk") : (ek.asama >= ADIM_SAYISI ? "aktif" : "");
+    const satisAlt = ek.satildi ? (fiyat > 0 ? "✓ Satıldı" : "Alınmadı") : (ek.asama >= ADIM_SAYISI ? "Sıradaki" : "Bekliyor");
     elTakipBasamaklar.innerHTML = ASAMALAR.map((a, i) => {
       const s = ek.sonuclar && ek.sonuclar[i];
       let cls = "";
@@ -515,17 +524,12 @@
         alt = "Sıradaki";
       }
       return "<li class=\"" + cls + "\">" + (i + 1) + ". " + a.ad + "<b>" + alt + "</b></li>";
-    }).join("");
-
-    const r = ek.randiman || 0;
-    const fiyat = satisFiyati(r);
-    const kg = ev.hedefKg;
-    const tl = ek.asama >= ADIM_SAYISI ? kg * fiyat : 0;
+    }).join("") + "<li class=\"" + satisCls + "\">8. Satış<b>" + satisAlt + "</b></li>";
 
     elTakipRandiman.textContent = r + " / 55";
     elTakipKg.textContent = kg + " kg";
     elTakipTl.textContent = ek.asama < ADIM_SAYISI
-      ? "5 basamak bitince"
+      ? "7 basamak bitince"
       : (fiyat > 0 ? tl.toLocaleString("tr-TR") + " ₺ (" + fiyat + " ₺/kg)" : "Bu fındık alınmaz");
 
     elTakipBarem.querySelectorAll("tr").forEach((tr) => {
@@ -543,13 +547,11 @@
       elTakipNot.textContent = "✓ Bu evin satışı tamamlandı!";
       elTakipDevam.hidden = true;
     } else if (ek.asama < ADIM_SAYISI) {
-      elTakipNot.textContent = ek.asama === 0
-        ? "Tırpan Kuralı: 2 bahçe × 30 sn — Ortalama %55 üstü → +11 Randıman, altı → +7 Randıman"
-        : "Sıradaki basamak: " + (ek.asama + 1) + ". " + ASAMALAR[ek.asama].ad;
+      elTakipNot.textContent = "Sıradaki basamak: " + (ek.asama + 1) + ". " + ASAMALAR[ek.asama].ad;
       elTakipDevam.textContent = (ek.asama + 1) + ". Basamağı Başlat: " + ASAMALAR[ek.asama].ad;
       elTakipDevam.hidden = false;
     } else if (fiyat > 0) {
-      elTakipNot.textContent = "5 basamak tamamlandı! " + r + " randıman ile " + kg + " kg × " + fiyat + " ₺ = " + tl.toLocaleString("tr-TR") + " ₺";
+      elTakipNot.textContent = "Hasat tamamlandı! " + r + " randıman ile " + kg + " kg × " + fiyat + " ₺ = " + tl.toLocaleString("tr-TR") + " ₺";
       elTakipDevam.textContent = "💰 Satış Yap (" + tl.toLocaleString("tr-TR") + " ₺)";
       elTakipDevam.hidden = false;
     } else {
