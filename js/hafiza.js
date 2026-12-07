@@ -414,15 +414,18 @@
   let dpr = 1;
   let sutun = 4;
   let satir = 4;
+  let kisaYatay = false;
   let kartKutu = { x: 0, y: 0, g: 100, yk: 100, bosluk: 12 };
 
   function duzenHesapla() {
     const sev = SEVIYELER[seciliSeviye];
     const dikeyMi = H > W * 1.05;
-    [sutun, satir] = dikeyMi ? sev.dikey : sev.yatay;
+    // Yatay telefonda yükseklik az: kartlar iki uzun sıraya dizilir, yoksa çok küçülür
+    kisaYatay = tamEkranMi.matches && !dikeyMi && H < 520 && W > H * 1.5;
+    [sutun, satir] = dikeyMi ? sev.dikey : kisaYatay ? [sev.cift, 2] : sev.yatay;
 
-    const ustPay = W < 580 ? 78 : 84;
-    const altPay = W < 580 ? 20 : 24;
+    const ustPay = kisaYatay ? 64 : W < 580 ? 78 : 84;
+    const altPay = kisaYatay ? 14 : W < 580 ? 20 : 24;
     const yanPay = W < 580 ? 16 : 32;
     const alanG = W - yanPay * 2;
     const alanY = H - ustPay - altPay;
@@ -449,8 +452,8 @@
 
   function olculendir() {
     const rect = sahne.getBoundingClientRect();
-    W = Math.max(300, Math.round(rect.width));
-    H = Math.max(300, Math.round(rect.height));
+    W = Math.max(280, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -458,7 +461,8 @@
     duzenHesapla();
   }
   olculendir();
-  window.addEventListener("resize", olculendir);
+  if ("ResizeObserver" in window) new ResizeObserver(olculendir).observe(sahne);
+  else window.addEventListener("resize", olculendir);
 
   function kartKonumu(i) {
     const r = Math.floor(i / sutun);
@@ -726,13 +730,14 @@
       ctx.save();
       ctx.fillStyle = "rgba(46, 82, 51, 0.88)";
       ctx.beginPath();
-      ctx.roundRect(W / 2 - 120, H - 46, 240, 34, 17);
+      const bantY = kisaYatay ? 11 : H - 46; // yatay telefonda üst satırın ortası boş
+      ctx.roundRect(W / 2 - 120, bantY, 240, 34, 17);
       ctx.fill();
       ctx.fillStyle = "#FFFBEF";
       ctx.font = "700 14px Inter, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Kartlara göz at! Başlıyor...", W / 2, H - 29);
+      ctx.fillText("Kartlara göz at! Başlıyor...", W / 2, bantY + 17);
       ctx.restore();
     }
 

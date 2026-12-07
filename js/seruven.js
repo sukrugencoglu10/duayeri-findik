@@ -257,8 +257,9 @@
   let ustPay = 76; // Üst göstergelerin altında kalan ilk boş satır
   function olculendir() {
     const rect = sahne.getBoundingClientRect();
-    W = Math.max(300, Math.round(rect.width));
-    H = Math.max(300, Math.round(rect.height));
+    if (!rect.width || !rect.height) return;
+    W = Math.max(280, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -266,7 +267,8 @@
     ustPay = Math.max(60, elUst.getBoundingClientRect().bottom - rect.top) + 8;
   }
   olculendir();
-  window.addEventListener("resize", olculendir);
+  if ("ResizeObserver" in window) new ResizeObserver(olculendir).observe(sahne);
+  else window.addEventListener("resize", olculendir);
 
   // ---------- Oyun Durumu ----------
   let ekran = "giris"; // giris | harita | gorev | tirpan | sonuc
@@ -730,7 +732,7 @@
         if (gorev.sonrakiYagmur <= 0 && gorev.kuruma < 88) {
           gorev.uyariKalan = 1.6;
           ses.uyari();
-          yazi(W / 2, H * 0.28, "☁️ YAĞMUR GELİYOR! Muşambayı Ört!", "#A32A1C");
+          yazi(W / 2, Math.max(H * 0.28, ustPay + 72), "☁️ YAĞMUR GELİYOR! Muşambayı Ört!", "#A32A1C");
           eylemButonuGuncelle();
         }
       } else if (gorev.uyariKalan > 0) {
@@ -751,7 +753,7 @@
         if (gorev.yagmurKalan <= 0) {
           gorev.yagmur = false;
           gorev.sonrakiYagmur = 4.6;
-          yazi(W / 2, H * 0.28, "☀️ Yağmur dindi! Muşambayı aç!", "#9C6708");
+          yazi(W / 2, Math.max(H * 0.28, ustPay + 72), "☀️ Yağmur dindi! Muşambayı aç!", "#9C6708");
           eylemButonuGuncelle();
         }
       }
@@ -933,16 +935,19 @@
       // Ev ve önündeki harman düzlüğü
       const ex = ev.cx * W;
       const ey = ev.cy * H;
+      // Yatay telefonda parseller kısalır: ev ve etiketler de küçülür, üst üste binmez
+      const k = sinirla(H / 440, 0.7, 1);
+      const punto = Math.max(11, Math.round(13 * k));
 
       // Harman alanı
       ctx.fillStyle = "#C7B58C";
       ctx.beginPath();
-      ctx.ellipse(ex + 52, ey + 14, 34, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(ex + 52 * k, ey + 14 * k, 34 * k, 22 * k, 0, 0, Math.PI * 2);
       ctx.fill();
       if (siradaki && (siradaki.is === 2 || siradaki.is === 4)) {
         ctx.fillStyle = "#B06931";
         ctx.beginPath();
-        ctx.ellipse(ex + 52, ey + 14, 22, 13, 0, 0, Math.PI * 2);
+        ctx.ellipse(ex + 52 * k, ey + 14 * k, 22 * k, 13 * k, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -950,6 +955,7 @@
       ctx.save();
       ctx.translate(ex, ey);
       ctx.rotate(ev.aci);
+      ctx.scale(k, k);
       ctx.fillStyle = "rgba(0,0,0,0.28)";
       ctx.fillRect(-30, -22, 66, 50);
       ctx.fillStyle = ev.cati;
@@ -979,25 +985,25 @@
       ctx.save();
       // Dar ekranda etiketler iki kenara yaslanır, üst üste binmez
       const dar = W < 480;
-      const yari = dar ? 86 : 92;
+      const yari = dar ? 86 : Math.max(78, 92 * k);
       const bx = dar ? (ev.cx > 0.5 ? W - yari - 6 : yari + 6) : ex;
-      const by = ey + 52;
+      const by = ey + 52 * k;
       ctx.fillStyle = bitti ? "#2B6B2E" : (secili ? "#FFFBEF" : "rgba(255, 251, 239, 0.94)");
       ctx.strokeStyle = bitti ? "#F2C12E" : "#693F18";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(bx - yari, by - 22, yari * 2, 46, 12);
+      ctx.roundRect(bx - yari, by - 22 * k, yari * 2, 46 * k, 12 * k);
       ctx.fill();
       ctx.stroke();
 
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = bitti ? "#FFFBEF" : "#2D2116";
-      ctx.font = "800 13px Inter, sans-serif";
-      ctx.fillText(ev.ad + " (" + ev.cesit.split(" ")[0] + ")", bx, by - 6);
+      ctx.font = "800 " + punto + "px Inter, sans-serif";
+      ctx.fillText(ev.ad + " (" + ev.cesit.split(" ")[0] + ")", bx, by - 6 * k);
       ctx.fillStyle = bitti ? "#FFE58F" : "#8A4B12";
-      ctx.font = "700 12px Inter, sans-serif";
-      ctx.fillText(etiket, bx, by + 11);
+      ctx.font = "700 " + Math.min(12, punto) + "px Inter, sans-serif";
+      ctx.fillText(etiket, bx, by + 11 * k);
       ctx.restore();
 
       // Bahçe adları
@@ -1006,16 +1012,16 @@
         const ust = Math.max(Math.min(...ys), ustPay - 14), alt = Math.max(...ys);
         const sira = durum.asama === 0 || siradakiBahce(durum) === b;
         const ad = (bitti ? "✓ " : "") + ev.bahceler[b];
-        ctx.font = "800 13px Inter, sans-serif";
+        ctx.font = "800 " + punto + "px Inter, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        const g = ctx.measureText(ad).width + 22;
+        const g = ctx.measureText(ad).width + 22 * k;
         // Havli'nin adı evin üstünde, ikinci bahçenin adı kendi alanının ortasında durur
         const x = b ? bx : Math.max(pts[0][0] * W, pts[3][0] * W) + g / 2 + 8;
-        const y = b ? (ust + alt) / 2 : ust + 20;
+        const y = b ? (ust + alt) / 2 : ust + 20 * k;
         ctx.fillStyle = sira ? "#F2C12E" : "rgba(26, 46, 28, 0.86)";
         ctx.beginPath();
-        ctx.roundRect(x - g / 2, y - 12, g, 24, 12);
+        ctx.roundRect(x - g / 2, y - 12 * k, g, 24 * k, 12 * k);
         ctx.fill();
         ctx.fillStyle = sira ? "#2D2116" : "#FFFBEF";
         ctx.fillText(ad, x, y + 1);
@@ -1025,9 +1031,10 @@
     // Alt sağ ipucu şeridi (ev etiketleriyle çakışmaz)
     const hedef = siralama()[0];
     const ipucu = hedef ? "Geçilecek süre: " + saatYaz(hedef.sure) + " (" + hedef.ad + ")" : "Bir eve tıkla, sıradaki işi başlat!";
-    ctx.font = "700 13px Inter, sans-serif";
-    const ipucuG = Math.min(W - 24, ctx.measureText(ipucu).width + 32);
-    const ipucuX = W > 640 ? W - ipucuG - 18 : (W - ipucuG) / 2;
+    const darIpucu = W <= 640;
+    ctx.font = "700 " + (darIpucu ? 12 : 13) + "px Inter, sans-serif";
+    const ipucuG = Math.min(W - 16, ctx.measureText(ipucu).width + (darIpucu ? 24 : 32));
+    const ipucuX = W - ipucuG - (darIpucu ? 8 : 18);
     ctx.fillStyle = "rgba(26, 46, 28, 0.86)";
     ctx.beginPath();
     ctx.roundRect(ipucuX, H - 42, ipucuG, 30, 15);

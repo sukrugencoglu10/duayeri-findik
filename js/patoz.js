@@ -263,16 +263,26 @@ window.DuayeriPatoz = (onek, gomulu) => {
 
   function olculendir() {
     const rect = sahne.getBoundingClientRect();
-    W = Math.max(300, Math.round(sahne.clientWidth || rect.width));
-    H = Math.max(300, Math.round(sahne.clientHeight || rect.height));
+    if (!rect.width || !rect.height) return; // köy oyununda gizliyken
+    const eskiW = W, eskiH = H, eskiY = harmanY;
+    W = Math.max(280, Math.round(sahne.clientWidth || rect.width));
+    H = Math.max(220, Math.round(sahne.clientHeight || rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     harmanY = Math.round(H * (W < 580 ? 0.42 : 0.44));
+    // Telefon çevrilince harmandakiler yeni ekrana taşınır
+    const kx = W / eskiW, ky = (H - harmanY) / (eskiH - eskiY);
+    for (const o of ogeler) {
+      o.x *= kx;
+      o.y = harmanY + (o.y - eskiY) * ky;
+    }
+    hortum.x *= kx;
+    hortum.hedefX *= kx;
+    hortum.y = harmanY + (hortum.y - eskiY) * ky;
+    hortum.hedefY = harmanY + (hortum.hedefY - eskiY) * ky;
   }
-  olculendir();
-  window.addEventListener("resize", olculendir);
 
   // ---------- Oyun Durumu ----------
   let durum = "giris";
@@ -300,6 +310,10 @@ window.DuayeriPatoz = (onek, gomulu) => {
   let deneDusen = [];
   let parcaciklar = [];
   let yazilar = [];
+
+  olculendir();
+  if ("ResizeObserver" in window) new ResizeObserver(olculendir).observe(sahne);
+  else window.addEventListener("resize", olculendir);
 
   function carpanHesapla() {
     if (seri >= 16) return 3;
@@ -534,12 +548,16 @@ window.DuayeriPatoz = (onek, gomulu) => {
   }
 
   // ---------- Çizim: Traktör + Kırmızı Karadeniz Patozu + Çuvallar ----------
+  const yatayTelefon = () => tamEkranMi.matches && W > H;
+  // Yatay telefonda makine üstteki göstergelerin altına sığacak kadar küçülür
+  const makineOlcegi = () => sinirla(Math.min(W / 960, (harmanY - 62) / 150), 0.5, 1.05);
+
   function cizTraktorVePatoz() {
     const titr = durum === "oynuyor" && !azHareket
       ? Math.sin(zaman * (dalgaKalan > 0 ? 60 : 38)) * (tikanma > 0 ? 3.5 : 1.3)
       : 0;
     const zeminY = harmanY;
-    const sc = sinirla(W / 960, 0.55, 1.05);
+    const sc = makineOlcegi();
 
     ctx.save();
 
@@ -562,7 +580,7 @@ window.DuayeriPatoz = (onek, gomulu) => {
     ctx.globalAlpha = 1;
 
     // 3. Kırmızı Traktör (Sol tarafta, fotoğraftaki gibi beyaz tenteli & beyaz jantlı)
-    const tx = W * 0.14;
+    const tx = yatayTelefon() ? Math.max(W * 0.14, W * 0.51 - 290 * sc) : W * 0.14;
     const ty = zeminY - 12 + titr * 0.6;
 
     ctx.save();
@@ -796,8 +814,9 @@ window.DuayeriPatoz = (onek, gomulu) => {
 
   function cizHortum() {
     // Patozun sol-orta emiş ağzından oyuncunun hortum ucuna kıvrılan kırmızı oluklu hortum
-    const basX = W * 0.40;
-    const basY = harmanY - 56;
+    const sc = makineOlcegi();
+    const basX = yatayTelefon() ? W * 0.51 - 106 * sc : W * 0.40;
+    const basY = harmanY - (yatayTelefon() ? 12 + 44 * sc : 56);
     const ucX = hortum.x + (tikanma > 0 && !azHareket ? Math.sin(tikanma * 42) * 7 : 0);
     const ucY = hortum.y;
 
@@ -916,12 +935,20 @@ window.DuayeriPatoz = (onek, gomulu) => {
     for (const yz of yazilar) {
       ctx.save();
       ctx.globalAlpha = sinirla(yz.omur / yz.max, 0, 1);
-      ctx.font = (yz.buyuk ? "800 21px" : "700 17px") + " Inter, sans-serif";
+      const punto = yz.buyuk ? 21 : 17, kalin = yz.buyuk ? "800 " : "700 ";
+      ctx.font = kalin + punto + "px Inter, sans-serif";
+      // Uzun yazı dar ekrana sığar, kenardaki yazı ekrandan taşmaz
+      let yg = ctx.measureText(yz.metin).width;
+      if (yg > W - 24) {
+        ctx.font = kalin + (punto * (W - 24)) / yg + "px Inter, sans-serif";
+        yg = W - 24;
+      }
+      const yx = sinirla(yz.x, yg / 2 + 12, W - yg / 2 - 12);
       ctx.lineWidth = 4;
       ctx.strokeStyle = "rgba(255, 251, 239, 0.94)";
-      ctx.strokeText(yz.metin, yz.x, yz.y);
+      ctx.strokeText(yz.metin, yx, yz.y);
       ctx.fillStyle = yz.renk;
-      ctx.fillText(yz.metin, yz.x, yz.y);
+      ctx.fillText(yz.metin, yx, yz.y);
       ctx.restore();
     }
   }

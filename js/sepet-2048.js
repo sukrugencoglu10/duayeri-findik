@@ -351,18 +351,24 @@
 
   function olculendir() {
     const rect = sahne.getBoundingClientRect();
-    W = Math.max(300, Math.round(rect.width));
-    H = Math.max(300, Math.round(rect.height));
+    W = Math.max(280, Math.round(rect.width));
+    H = Math.max(220, Math.round(rect.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const ustPay = W < 580 ? 78 : 84;
-    const altPay = W < 580 ? 22 : 24;
+    let ustPay = W < 580 ? 78 : 84;
+    let altPay = W < 580 ? 22 : 24;
     const yanPay = W < 580 ? 16 : 24;
-    const maxB = Math.min(W - yanPay * 2, H - ustPay - altPay);
-    const b = Math.max(220, Math.floor(maxB));
+    let maxB = Math.min(W - yanPay * 2, H - ustPay - altPay);
+    // Yatay telefon: tahta, göstergelerle düğmelerin arasında ekran boyunca büyür
+    const araB = Math.min(H - 24, W - 2 * 200);
+    if (tamEkranMi.matches && H < 520 && araB > maxB) {
+      maxB = araB;
+      ustPay = altPay = 12;
+    }
+    const b = Math.max(140, Math.floor(maxB));
     const bosluk = Math.max(8, Math.round(b * 0.028));
     const hucre = (b - bosluk * (BOYUT + 1)) / BOYUT;
     tahta = {
@@ -374,7 +380,8 @@
     };
   }
   olculendir();
-  window.addEventListener("resize", olculendir);
+  if ("ResizeObserver" in window) new ResizeObserver(olculendir).observe(sahne);
+  else window.addEventListener("resize", olculendir);
 
   // ---------- Oyun durumu ----------
   let durum = "giris"; // giris | oynuyor | durdu | kazandi | sonuc

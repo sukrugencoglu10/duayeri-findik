@@ -21,14 +21,18 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
 }
+.oyun-sahne button { touch-action: manipulation; }
 .oyun-sahne:focus-visible { box-shadow: 0 0 0 4px var(--accent); }
 .oyun-sahne canvas#oyunCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .oyun-sahne.oynaniyor #oyunCanvas { touch-action: none; cursor: none; }
 .oyun-sahne--tirpan.oynaniyor #oyunCanvas { cursor: crosshair; }
-/* Köy oyununun içindeki tırpan sahnesi */
-#tirpan-oyunCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Köy oyununun içindeki tırpan ve patoz sahneleri */
+#tirpan-oyunCanvas,
+#patoz-oyunCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .oynaniyor #tirpan-oyunCanvas { touch-action: none; cursor: crosshair; }
+.oynaniyor #patoz-oyunCanvas { touch-action: none; cursor: pointer; }
 .oyun-sahne--patoz.oynaniyor #oyunCanvas { cursor: pointer; }
 .oyun-sahne--budama.oynaniyor #oyunCanvas { cursor: crosshair; }
 .oyun-sahne--2048.oynaniyor #oyunCanvas { cursor: grab; }
@@ -98,7 +102,7 @@
 .seruven-eylem button:hover { filter: brightness(1.08); }
 .seruven-eylem button.uyari { background: #B83B28; }
 .seruven-eylem button.altin { background: #C28212; }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-height: 520px) {
   .seruven-eylem { bottom: 14px; }
   .seruven-eylem button { padding: 0.55rem 1.1rem; font-size: 0.92rem; }
 }
@@ -149,10 +153,7 @@
 .seruven-ozet-tablo td { font-weight: 800; color: var(--primary-dark); text-align: right; }
 .seruven-barem tr.secili { background: #DFF0DA; font-weight: 800; }
 .seruven-barem tr.red { color: #A32A1C; font-weight: 700; }
-@media (max-width: 768px) {
-  .seruven-basamaklar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem; }
-  .seruven-tablo-sar { grid-template-columns: 1fr; }
-}
+.oyun-sahne[hidden],
 .oyun-sahne [hidden] { display: none !important; }
 
 /* ---------- Üst göstergeler ---------- */
@@ -300,20 +301,30 @@
 
 /* ---------- Telefonda oynarken tüm ekranı kapla ---------- */
 .oyun-tam-ekran,
-.oyun-tam-ekran body { overflow: hidden; }
+.oyun-tam-ekran body { overflow: hidden; overscroll-behavior: none; }
+/* Yatay telefon 768px'ten geniştir: masaüstünün %67 ölçeği oyunu küçültmesin.
+   main.js ölçeği satır içi yazdığı için !important gerekir */
+html.oyun-tam-ekran { zoom: 1 !important; }
+@media (max-height: 520px) and (pointer: coarse) {
+  html { zoom: 1 !important; }
+}
 .oyun-tam-ekran .oyun-sahne { position: fixed; z-index: 10002; border-radius: 0; }
 .oyun-tam-ekran .oyun-ust { padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)); }
 
-@media (max-width: 768px) {
-  .oyun-kutu { aspect-ratio: auto; height: 470px; }
+/* Telefon: dik (dar) ya da yatay (kısa) ekran. Koşul, oyunlardaki tamEkranMi ile aynı olmalı */
+@media (max-width: 768px), (max-height: 520px) {
+  /* Giriş ve sonuç kartı kutunun boyunu belirler: kart kesilmez, kutu içinde kaydırma olmaz */
+  .oyun-kutu { aspect-ratio: auto; height: auto; }
+  html:not(.oyun-tam-ekran) .oyun-sahne { position: relative; inset: auto; display: grid; grid-template-columns: minmax(0, 1fr); min-height: 470px; }
+  html:not(.oyun-tam-ekran) .oyun-ekran { position: relative; inset: auto; grid-area: 1 / 1; overflow: visible; }
+  .oyun-ekran { overscroll-behavior: contain; }
   .oyun-ust { gap: 0.4rem; padding: 0.75rem; }
   .oyun-pul { padding: 0.35rem 0.75rem; gap: 0.35rem; font-size: 0.8rem; }
   .oyun-pul b { font-size: 1.3rem; }
-  .oyun-sahne--tirpan .oyun-pul { padding: 0.35rem 0.6rem; gap: 0.2rem; font-size: 0.74rem; }
-  .oyun-sahne--tirpan .oyun-pul b { min-width: 0; font-size: 1.15rem; }
-  /* Köy oyunu: evin ve işin adı ikinci satıra iner */
-  .oyun-sahne--seruven .oyun-ust { flex-wrap: wrap; align-items: center; }
-  .oyun-sahne--seruven .seruven-bilgi { order: 3; padding: 0.25rem 0.8rem; }
+  .oyun-sahne--seruven .oyun-ust { align-items: center; }
+  .oyun-sahne--seruven .oyun-pul b { min-width: 0; font-size: 1.1rem; }
+  .oyun-sahne--seruven .oyun-ikon { width: 40px; height: 40px; }
+  .oyun-sahne--seruven .seruven-bilgi { padding: 0.25rem 0.8rem; }
   .oyun-sahne--seruven .seruven-bilgi b { font-size: 0.9rem; }
   /* Giriş kartı telefona sığsın: basamaklar ve fiyatlar zaten ev panelinde de var */
   #oyunGiris .seruven-basamaklar,
@@ -323,16 +334,16 @@
   .seruven-sira { margin-top: 0.7rem; }
   .seruven-sira li { font-size: 0.98rem; padding: 0.2rem 0.8rem; }
   .oyun-carpan { font-size: 1.1rem; }
-  .oyun-dugmeler { gap: 0.4rem; }
+  .oyun-dugmeler { flex-shrink: 0; gap: 0.4rem; }
   .oyun-ikon { width: 44px; height: 44px; }
   .oyun-ikon svg { width: 21px; height: 21px; }
   /* Üst satırda 3-4 düğmesi olan oyunlar: göstergeler daralır, düğmeler ekrandan taşmaz */
-  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-ust { gap: 0.3rem; }
-  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-dugmeler { flex-shrink: 0; gap: 0.3rem; }
-  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-ikon { width: 40px; height: 40px; }
-  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-pul { flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 40px; padding: 0.2rem 0.7rem; border-radius: 14px; font-size: 0.7rem; line-height: 1.1; }
-  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-pul b { min-width: 0; font-size: 1.1rem; line-height: 1.1; }
-  :is(.oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-carpan { position: absolute; top: 100%; left: 0.75rem; min-height: 0; font-size: 1.1rem; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-ust { gap: 0.3rem; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-dugmeler { flex-shrink: 0; gap: 0.3rem; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-ikon { width: 40px; height: 40px; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-pul { flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 40px; padding: 0.2rem 0.7rem; border-radius: 14px; font-size: 0.7rem; line-height: 1.1; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-pul b { min-width: 0; font-size: 1.1rem; line-height: 1.1; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz, .oyun-sahne--2048, .oyun-sahne--hafiza) .oyun-carpan { position: absolute; top: 100%; left: 0.75rem; min-height: 0; font-size: 1.1rem; }
   .oyun-ekran { padding: 0.85rem; }
   .oyun-kart { max-width: 400px; padding: 1.35rem 1.1rem; }
   .oyun-kart h2 { font-size: 1.5rem; }
@@ -346,8 +357,76 @@
   .oyun-aciklama span { min-height: 2.5em; font-size: 0.82rem; line-height: 1.25; }
   .oyun-aciklama b { font-size: 0.98rem; }
   .sonuc-skor { font-size: 3.6rem; }
-  .sonuc-liste { gap: 1.4rem; }
+  .sonuc-liste { flex-wrap: wrap; gap: 0.6rem 1.4rem; }
   .sonuc-liste dt { font-size: 0.85rem; }
   .sonuc-liste dd { font-size: 1.2rem; }
   .oyun-alt { margin-top: 1.25rem; font-size: 0.94rem; }
+}
+
+/* Dik telefon: köy oyununda evin ve işin adı ikinci satıra iner, ev paneli tek ekrana sığar */
+@media (max-width: 600px) {
+  .oyun-sahne--seruven .oyun-ust { flex-wrap: wrap; }
+  .oyun-sahne--seruven .seruven-bilgi { order: 3; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz) .oyun-ust { padding-left: 0.5rem; padding-right: 0.5rem; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz) .oyun-pul { padding: 0.2rem 0.45rem; font-size: 0.66rem; white-space: nowrap; }
+  :is(.oyun-sahne--tirpan, .oyun-sahne--patoz) .oyun-pul b { font-size: 1rem; }
+  .oyun-sahne--tirpan .oyun-pul--oran { flex-direction: row; }
+  .seruven-basamaklar { grid-template-columns: 1fr; gap: 0.25rem; margin: 0.6rem 0; }
+  .seruven-basamaklar li { display: flex; justify-content: space-between; align-items: center; padding: 0.3rem 0.7rem; }
+  .seruven-basamaklar li b { margin-top: 0; }
+  .seruven-tablo-sar { grid-template-columns: 1fr; gap: 0.4rem; margin-top: 0; font-size: 0.8rem; }
+  .seruven-tablo-sar th, .seruven-tablo-sar td { padding: 0.25rem 0.6rem; }
+  #seruvenTakip .oyun-kart { padding: 1rem; }
+  #seruvenTakip h2 { font-size: 1.2rem; }
+  #seruvenTakip .seruven-kural-not { display: none; }
+  #takipBarem tbody { display: grid; grid-template-columns: 1fr 1fr; }
+  #takipBarem tr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E3D6B8; font-size: 0.72rem; }
+  #takipBarem td { padding: 0.25rem 0.4rem; border: 0; }
+}
+
+/* En küçük telefonlar (320-360px): üstteki düğmelerin hepsi ekranda kalır */
+@media (max-width: 365px) {
+  .oyun-sahne .oyun-ust { gap: 0.2rem; padding-left: 0.4rem; padding-right: 0.4rem; }
+  .oyun-sahne .oyun-dugmeler { gap: 0.2rem; }
+  .oyun-sahne .oyun-ikon { width: 36px; height: 36px; }
+  .oyun-sahne .oyun-pul { padding: 0.2rem 0.4rem; font-size: 0.64rem; }
+  .oyun-sahne .oyun-pul b { min-width: 0; font-size: 0.95rem; }
+  .oyun-sahne--patoz .oyun-pul { padding: 0.2rem 0.3rem; font-size: 0.6rem; }
+  .oyun-kart { padding: 1.1rem 0.8rem; }
+}
+
+/* Yatay telefon: kartlar genişler, yazılar ve boşluklar kısalır */
+@media (max-height: 520px) and (min-width: 601px) {
+  html:not(.oyun-tam-ekran) .oyun-sahne { min-height: 300px; }
+  .oyun-ust { padding: 0.5rem 0.75rem; }
+  .oyun-tam-ekran .oyun-ust { padding-top: calc(0.5rem + env(safe-area-inset-top, 0px)); }
+  .oyun-ekran { padding: 0.6rem; }
+  .oyun-kart { max-width: 660px; padding: 0.9rem 1.25rem; }
+  .oyun-kart h2 { font-size: 1.35rem; }
+  .oyun-kart .btn { width: auto; padding: 0.6rem 1.25rem; font-size: 0.95rem; }
+  .oyun-butonlar { margin-top: 0.7rem; }
+  .oyun-aciklama { margin-top: 0.5rem; }
+  .oyun-aciklama canvas { width: 44px; height: 44px; }
+  .oyun-aciklama span { min-height: 0; }
+  .oyun-seviye { margin-top: 0.5rem; }
+  .sonuc-skor { margin-top: 0.3rem; font-size: 2.6rem; }
+  .sonuc-liste { margin-top: 0.5rem; }
+  .oyun-metin-buton { margin-top: 0.3rem; }
+  .seruven-basamaklar { margin: 0.5rem 0; }
+  .seruven-basamaklar li { padding: 0.3rem 0.25rem; font-size: 0.76rem; }
+  .seruven-basamaklar li b { margin-top: 0; font-size: 0.7rem; }
+  .seruven-tablo-sar { margin-top: 0; font-size: 0.78rem; }
+  .seruven-tablo-sar th, .seruven-tablo-sar td { padding: 0.16rem 0.6rem; }
+  #seruvenTakip .seruven-kural-not { display: none; }
+}
+
+/* Ev paneli küçük ekranda kaydırılsa bile başlatma düğmesi hep görünür */
+@media (max-width: 600px), (max-height: 520px) {
+  #seruvenTakip .oyun-butonlar {
+    position: sticky;
+    bottom: -0.85rem;
+    margin-top: 0.5rem;
+    padding: 0.4rem 0 0.6rem;
+    background-color: #FFFBEF;
+  }
 }
