@@ -128,7 +128,62 @@
 .seruven-basamaklar li.aktif { border-color: var(--primary); background: #EDF6EA; color: var(--primary-dark); }
 .seruven-basamaklar li.tamam { border-color: #3E7A4B; background: #DFF0DA; color: #1F4E29; }
 .seruven-basamaklar li.dusuk { border-color: #C28212; background: #FCF0D2; color: #6E4708; }
-.seruven-kural-not { font-size: 0.88rem; font-weight: 700; color: #6E4708; background: #FBE9B7; padding: 0.35rem 0.8rem; border-radius: var(--radius-pill); display: inline-block; margin-bottom: 0.7rem; }
+.seruven-kurallar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.55rem 0 0.7rem;
+  padding: 0.45rem 1.2rem;
+  border: 2px solid #D9B45B;
+  border-radius: var(--radius-pill);
+  background: #FBE9B7;
+  color: #6E4708;
+  font: 700 0.92rem var(--font-body);
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.seruven-kurallar-btn:hover { background: #F7DC94; }
+.seruven-kurallar-btn:active { transform: scale(0.97); }
+.seruven-kurallar-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+#seruvenKurallar { z-index: 10; }
+.seruven-kurallar-liste {
+  margin: 0.95rem 0 1.15rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: kural;
+  text-align: left;
+  display: grid;
+  gap: 0.55rem;
+}
+.seruven-kurallar-liste li {
+  position: relative;
+  counter-increment: kural;
+  padding: 0.6rem 0.9rem 0.6rem 2.35rem;
+  border-radius: 10px;
+  border: 1px solid #E3D6B8;
+  background: #FAF5E4;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--text-dark);
+}
+.seruven-kurallar-liste li::before {
+  content: counter(kural);
+  position: absolute;
+  left: 0.65rem;
+  top: 0.58rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #FBE9B7;
+  color: #6E4708;
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.seruven-kurallar-liste li b { color: #6E4708; }
 .seruven-tablo-sar {
   display: grid;
   grid-template-columns: 1fr 1.25fr;
@@ -378,7 +433,7 @@ html.oyun-tam-ekran { zoom: 1 !important; }
   .seruven-tablo-sar th, .seruven-tablo-sar td { padding: 0.25rem 0.6rem; }
   #seruvenTakip .oyun-kart { padding: 1rem; }
   #seruvenTakip h2 { font-size: 1.2rem; }
-  #seruvenTakip .seruven-kural-not { display: none; }
+  #seruvenTakip .seruven-kurallar-btn { margin: 0.3rem 0 0.4rem; padding: 0.3rem 0.95rem; font-size: 0.82rem; }
   #takipBarem tbody { display: grid; grid-template-columns: 1fr 1fr; }
   #takipBarem tr { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #E3D6B8; font-size: 0.72rem; }
   #takipBarem td { padding: 0.25rem 0.4rem; border: 0; }
@@ -417,7 +472,7 @@ html.oyun-tam-ekran { zoom: 1 !important; }
   .seruven-basamaklar li b { margin-top: 0; font-size: 0.7rem; }
   .seruven-tablo-sar { margin-top: 0; font-size: 0.78rem; }
   .seruven-tablo-sar th, .seruven-tablo-sar td { padding: 0.16rem 0.6rem; }
-  #seruvenTakip .seruven-kural-not { display: none; }
+  #seruvenTakip .seruven-kurallar-btn { margin: 0.3rem 0 0.4rem; padding: 0.3rem 0.95rem; font-size: 0.82rem; }
 }
 
 /* Ev paneli küçük ekranda kaydırılsa bile başlatma düğmesi hep görünür */

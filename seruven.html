@@ -21,7 +21,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap"></noscript>
   <link rel="stylesheet" href="css/style.min.css">
-  <link rel="stylesheet" href="css/oyun.min.css?v=4">
+  <link rel="stylesheet" href="css/oyun.min.css?v=5">
   <link rel="preload" as="style" href="css/asistan.min.css" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="css/asistan.min.css"></noscript>
 </head>
@@ -103,7 +103,7 @@
             <div class="oyun-kart">
               <h2>5 Basamaklı Hasat Serüveni</h2>
               <p>3 evin ikişer bahçesi var. Sezonu en kısa sürede bitiren kazanır!</p>
-              <span class="seruven-kural-not">%50 üstü oran → +11 Randıman • %50 altı → +7 Randıman</span>
+              <button type="button" class="seruven-kurallar-btn" data-kurallar-ac>Kurallar</button>
               <ol class="seruven-basamaklar" id="girisBasamaklar">
                 <li class="aktif">1. Tırpan<b>Bekliyor</b></li>
                 <li>2. Fındık Toplama<b>Bekliyor</b></li>
@@ -141,7 +141,7 @@
           <div class="oyun-ekran" id="seruvenTakip" hidden>
             <div class="oyun-kart">
               <h2 id="takipBaslik">Sinan'ın Evi — 5 Basamak</h2>
-              <span class="seruven-kural-not">%50 üstü → +11 Randıman • %50 altı → +7 Randıman</span>
+              <button type="button" class="seruven-kurallar-btn" data-kurallar-ac>Kurallar</button>
               <ol class="seruven-basamaklar" id="takipBasamaklar"></ol>
               <div class="seruven-tablo-sar">
                 <table class="seruven-ozet-tablo" aria-label="Ev hasat tablosu">
@@ -184,6 +184,19 @@
                 <a href="urunler.html" class="btn btn-brown">Gerçek Fındık Paketleri</a>
               </div>
               <button type="button" class="oyun-metin-buton" id="sonucKapat">Sıra başka yarışçıda</button>
+            </div>
+          </div>
+
+          <!-- Oyun Kuralları ekranı -->
+          <div class="oyun-ekran" id="seruvenKurallar" role="dialog" aria-modal="true" aria-labelledby="kurallarBaslik" hidden>
+            <div class="oyun-kart">
+              <h2 id="kurallarBaslik" tabindex="-1">Kurallar</h2>
+              <ol class="seruven-kurallar-liste" id="kurallarListe">
+                <li>%50 üstü oran → <b>+11 Randıman</b> • %50 altı → <b>+7 Randıman</b></li>
+              </ol>
+              <div class="oyun-butonlar">
+                <button type="button" class="btn btn-primary" id="kurallarKapat">Kapat</button>
+              </div>
             </div>
           </div>
         </div>
@@ -341,6 +354,6 @@
   <script src="js/asistan.min.js" defer></script>
   <script src="js/tirpan.min.js?v=4" defer></script>
   <script src="js/patoz.min.js?v=3" defer></script>
-  <script src="js/seruven.min.js?v=4" defer></script>
+  <script src="js/seruven.min.js?v=5" defer></script>
 </body>
 </html>

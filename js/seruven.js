@@ -216,6 +216,9 @@
   const elTakipDevam = $("takipDevam");
   const elTakipHarita = $("takipHarita");
   const elSonuc = $("oyunSonuc");
+  const elKurallar = $("seruvenKurallar");
+  const elKurallarBaslik = $("kurallarBaslik");
+  const elKurallarKapat = $("kurallarKapat");
   const elBasla = $("oyunBasla");
   const elSifirla = $("oyunSifirla");
   const elGirisDurum = $("girisDurum");
@@ -1537,6 +1540,29 @@
     }
   });
   elTakipHarita.addEventListener("click", haritayaDon);
+
+  if (elKurallar) {
+    let kurallarAcici = null;
+    const kurallarAc = (btn) => {
+      kurallarAcici = btn || null;
+      elKurallar.hidden = false;
+      if (elKurallarBaslik) elKurallarBaslik.focus({ preventScroll: true });
+    };
+    const kurallarKapat = () => {
+      elKurallar.hidden = true;
+      if (kurallarAcici) kurallarAcici.focus({ preventScroll: true });
+    };
+    sahne.querySelectorAll("[data-kurallar-ac]").forEach((btn) => {
+      btn.addEventListener("click", () => kurallarAc(btn));
+    });
+    if (elKurallarKapat) elKurallarKapat.addEventListener("click", kurallarKapat);
+    elKurallar.addEventListener("click", (ev) => {
+      if (ev.target === elKurallar) kurallarKapat();
+    });
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !elKurallar.hidden) kurallarKapat();
+    });
+  }
 
   elEylemBtn.addEventListener("click", eylemTetikle);
   elHarita.addEventListener("click", haritayaDon);
